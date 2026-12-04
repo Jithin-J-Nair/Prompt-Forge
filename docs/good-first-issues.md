@@ -291,3 +291,133 @@ The mega prompt is a large `<pre>` inside `src/components/spec-renderer.tsx`. Ke
 - `src/components/forge-console.tsx`
 - `src/lib/i18n/messages.ts`
 
+
+---
+
+# New drafts (adoption track — owner will open)
+
+Six additional well-scoped starters. Do **not** overlap issues #33 (detectIndustry unit tests) or #35 (empty library state).
+
+---
+
+## 14. Wire `/score` into primary nav
+
+**Title:** `[ux] Add Prompt score to primary navigation`
+
+**Body:**
+
+### Context
+`/score` exposes the local prompt quality linter, but newcomers may only find it via docs.
+
+### Acceptance criteria
+- [ ] Primary nav (En + Jp) includes a “Score” (or equivalent) link to `/score`
+- [ ] Active state works like other nav items
+- [ ] Footer Surfaces list includes the same link
+- [ ] No layout overflow on mobile nav
+
+### Files to touch
+- `src/components/chrome.tsx`
+- `src/lib/i18n/messages.ts`
+
+---
+
+## 15. CLI `--version` flag
+
+**Title:** `[cli] Print package version with --version / -V`
+
+**Body:**
+
+### Context
+Published CLIs should answer `prompt-forge --version` with the `package.json` version for support and MCP debugging.
+
+### Acceptance criteria
+- [ ] `-V` / `--version` prints the semver from `package.json` and exits 0
+- [ ] Works via `npx prompt-forge --version` and `npm run forge -- --version`
+- [ ] Documented in `docs/cli.md` or README CLI section
+- [ ] Unit or smoke assertion in CI (optional one-liner in existing CLI smoke step)
+
+### Files to touch
+- `src/cli/promptforge.ts`
+- `README.md` or `docs/cli.md`
+
+---
+
+## 16. MCP tool schema snapshot test
+
+**Title:** `[test] Snapshot MCP tool names and required fields`
+
+**Body:**
+
+### Context
+`src/mcp/server.ts` advertises tools to clients. A lightweight test should lock tool names and required argument keys so renames do not silently break Cursor/Claude configs.
+
+### Acceptance criteria
+- [ ] Test asserts tools include `forge_prompt`, `list_industries`, `score_prompt`
+- [ ] Asserts `forge_prompt` requires `brief` and `score_prompt` requires `prompt`
+- [ ] No stdio server boot required (export a `TOOLS` constant or inspect handlers module)
+- [ ] Added to `npm test` script
+
+### Files to touch
+- `src/mcp/*`
+- `package.json` (test script)
+
+---
+
+## 17. Score API route for the web UI (optional POST)
+
+**Title:** `[api] Add POST /api/score for prompt linting`
+
+**Body:**
+
+### Context
+The `/score` page runs the linter in the browser today. A tiny POST route helps non-JS clients and keeps parity with `/api/enhance`.
+
+### Acceptance criteria
+- [ ] `POST /api/score` with `{ "prompt": "..." }` returns `{ score, grade, dimensions, suggestions, stats }`
+- [ ] Rejects empty bodies with 400
+- [ ] No persistence, no network, no API keys
+- [ ] Simple test or curl example in docs
+
+### Files to touch
+- `src/app/api/score/route.ts`
+- Docs snippet in `README.md` or `docs/cli.md`
+
+---
+
+## 18. Document `min-score` examples for the prompt-lint Action
+
+**Title:** `[docs] Expand prompt-lint Action recipes (warn vs gate)`
+
+**Body:**
+
+### Context
+[docs/prompt-lint-action.md](./prompt-lint-action.md) shows one PR-comment workflow. Teams need a “warn only” recipe vs a hard gate.
+
+### Acceptance criteria
+- [ ] Add a workflow example with `min-score: "0"` (summary only)
+- [ ] Add a workflow example with `min-score: "70"` (fail job)
+- [ ] Note that this Action is not enabled on PromptForge’s own CI by default
+- [ ] Keep copy free of invented metrics
+
+### Files to touch
+- `docs/prompt-lint-action.md`
+
+---
+
+## 19. Example golden prompts for the scorer fixtures
+
+**Title:** `[test] Add golden weak/strong prompt fixtures for the scorer`
+
+**Body:**
+
+### Context
+`src/lib/score/prompt-score.test.ts` inlines samples. Extracting fixtures makes it easier for contributors to add regression cases.
+
+### Acceptance criteria
+- [ ] Move weak/strong samples to `src/lib/score/fixtures/` (or similar)
+- [ ] Existing tests still assert weak ≪ strong and determinism
+- [ ] One extra fixture that scores mid-range (document expected band, not a fake absolute)
+- [ ] No network
+
+### Files to touch
+- `src/lib/score/*`

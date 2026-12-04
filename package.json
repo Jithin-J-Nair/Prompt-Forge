@@ -1,10 +1,48 @@
 {
-  "name": "promptforge",
-  "private": true,
+  "name": "prompt-forge",
+  "version": "1.0.0",
+  "description": "Deterministic one-line brief → website build specs for AI coding agents. CLI, MCP server, and local prompt quality scorer — no LLM inside the forge.",
   "license": "MIT",
+  "author": "Jithin J Nair",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Jithin-J-Nair/Prompt-Forge.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Jithin-J-Nair/Prompt-Forge/issues"
+  },
+  "homepage": "https://github.com/Jithin-J-Nair/Prompt-Forge#readme",
+  "keywords": [
+    "prompt-engineering",
+    "ai-agents",
+    "mcp",
+    "claude-code",
+    "cursor",
+    "cli",
+    "build-spec",
+    "nextjs"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
   "bin": {
+    "prompt-forge": "./bin/promptforge.js",
     "promptforge": "./bin/promptforge.js"
   },
+  "files": [
+    "bin",
+    "src/cli",
+    "src/lib",
+    "src/mcp",
+    "data",
+    "knowledge",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "docs/mcp.md",
+    "docs/publishing.md",
+    "docs/prompt-lint-action.md"
+  ],
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -12,11 +50,13 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "forge": "tsx src/cli/promptforge.ts",
-    "test": "tsx --test src/lib/skillforge/composer.test.ts src/lib/skillforge/contracts/contract-validation.test.ts src/lib/skillforge/handoff.test.ts src/lib/skillforge/expertise-depth.test.ts src/lib/skillforge/cook-prompt.test.ts src/lib/skillforge/concept-synth.test.ts src/lib/skillforge/brief-intelligence.test.ts src/lib/skillforge/creative-director-engine.test.ts src/lib/skillforge/creative-quality.test.ts src/lib/promptforge/orchestrator-prompt.test.ts src/lib/export/formats.test.ts src/lib/store/memory.test.ts src/lib/engine/enhancer.test.ts src/lib/award/forge.test.ts",
+    "test": "tsx --test src/lib/skillforge/composer.test.ts src/lib/skillforge/contracts/contract-validation.test.ts src/lib/skillforge/handoff.test.ts src/lib/skillforge/expertise-depth.test.ts src/lib/skillforge/cook-prompt.test.ts src/lib/skillforge/concept-synth.test.ts src/lib/skillforge/brief-intelligence.test.ts src/lib/skillforge/creative-director-engine.test.ts src/lib/skillforge/creative-quality.test.ts src/lib/promptforge/orchestrator-prompt.test.ts src/lib/export/formats.test.ts src/lib/store/memory.test.ts src/lib/engine/enhancer.test.ts src/lib/award/forge.test.ts src/lib/score/prompt-score.test.ts src/mcp/tools.test.ts",
     "validate:contracts": "tsx src/lib/skillforge/contracts/validate-cli.ts",
-    "ingest:skills": "tsx src/lib/skillforge/skill-ingest-cli.ts"
+    "ingest:skills": "tsx src/lib/skillforge/skill-ingest-cli.ts",
+    "prepublishOnly": "npm run typecheck && npm test"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1",
     "@react-three/fiber": "^9.4.0",
     "clsx": "^2.1.1",
     "dotenv": "17.3.1",
@@ -27,7 +67,9 @@
     "pg": "8.20.0",
     "react": "19.2.6",
     "react-dom": "19.2.6",
-    "three": "^0.180.0"
+    "three": "^0.180.0",
+    "tsx": "^4.23.15",
+    "zod": "^3.25.28"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.1.17",
@@ -44,7 +86,6 @@
     "eslint-config-next": "16.2.6",
     "postcss": "8.5.8",
     "tailwindcss": "4.1.17",
-    "tsx": "^4.23.15",
     "typescript": "5.9.3"
   }
 }
