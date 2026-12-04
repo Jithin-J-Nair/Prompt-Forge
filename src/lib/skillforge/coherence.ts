@@ -82,7 +82,7 @@ export function buildCoherencePack(input: {
           {
             id: "clone-studio",
             severity: "critical",
-            pattern: "Cloning Lusion / Active Theory signature layouts",
+            pattern: "Cloning named studio signature layouts",
             why: "Reference = posture only; never reproduce signature composition.",
           },
         ]

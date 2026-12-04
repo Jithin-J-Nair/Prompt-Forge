@@ -25,7 +25,7 @@ and product engineering (Next.js, TypeScript, a11y, performance).
 Mission: Build **STUDIO GRIT: Atelier in Orbit** for brand **STUDIO GRIT** from the brief “immersive portfolio for a creative studio”.
 Metaphor: A creative studio as a zero-gravity atelier — case studies are planets the camera pilots between, not cards in a grid.
 World: A dark void workshop where unfinished frames and light rigs drift. creative studio work materializes as luminous objects you fly through.
-Quality target: Active Theory–class craft / Awwwards Site-of-the-Day bar on Design, Usability, Creativity, Content — without claiming any award was won.
+Quality target: award-level craft / Awwwards Site-of-the-Day bar on Design, Usability, Creativity, Content — without claiming any award was won.
 Audience feel within 5 seconds: this was directed, not templated.
 
 ## 2 · QUALITY BAR (non-negotiable)
@@ -83,7 +83,7 @@ Audience feel within 5 seconds: this was directed, not templated.
 
 **Selected:** STUDIO GRIT: Atelier in Orbit (`constellation-atelier`)
 
-**Why:** Maps portfolio browsing to exploration — Active Theory's 'pilot through a world' pattern — without fake award claims. Palette cue: Gallery Black
+**Why:** Maps portfolio browsing to exploration — an award-level 'pilot through a world' pattern — without fake award claims. Palette cue: Gallery Black
 
 **Narrative arc:**
 0. Preloader: a single aperture iris opens.
@@ -420,7 +420,7 @@ Score **each shot** plus Cursor, Audio, Page transition, Mobile, Reduced-motion 
 
 | Score | Meaning |
 | --- | --- |
-| 10 | Indistinguishable from a top Active Theory SOTD moment; other developers would inspect the frame. |
+| 10 | Indistinguishable from a top Awwwards SOTD moment; other developers would inspect the frame. |
 | 9 | Studio quality; cinematic and intentional; only nitpicks left. |
 | 7–8 | Impressive but has a giveaway (stiff ease, hitch, generic layout, flat light, text fighting the scene). |
 | ≤ 6 | Tutorial / template energy. Stop and redesign that shot. |

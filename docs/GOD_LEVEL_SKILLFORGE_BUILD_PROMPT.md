@@ -165,7 +165,7 @@ On brief + category:
 
 - `awwwards-website` MUST include creative + motion + GSAP + Three/R3F/shader/technical-artist coverage (taste + engine).
 - `threejs-experience` MUST include creative/art/motion + full WebGL stack.
-- Briefs mentioning WebGL/Three/R3F/shader/immersive/Active Theory–like craft MUST pull immersive skills even on adjacent web categories when policy allows injection.
+- Briefs mentioning WebGL/Three/R3F/shader/immersive/award-level craft MUST pull immersive skills even on adjacent web categories when policy allows injection.
 
 ### DNA law for immersive
 
@@ -227,7 +227,7 @@ Vision, User, Problem, Market, Differentiation, Business Model, Core Features, U
 ## DEFINITION OF DONE (PASS/FAIL)
 
 ### Golden brief A
-Input: category `awwwards-website`, brief `Awwwards site like activetheory.net`  
+Input: category `awwwards-website`, brief `Awwwards site with award-level immersive craft`  
 MUST:
 - Include creative + GSAP + Three/R3F/shader skills in graph
 - DESIGN_SYSTEM has motion language + first-viewport composition rules for web motion (buttons/images/scroll)

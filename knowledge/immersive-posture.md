@@ -21,10 +21,10 @@ Usage: Injected into COOK reference principles for immersive categories. Transfe
 | Purple glow / cream+terracotta AI defaults | Instant “generated” look |
 | Eager GLTF dump on first paint | Jank; no authored arrival |
 | Floating promo chips / stat strips | Clutter kills composition |
-| Cloning Active Theory / studio layouts | Theft, not craft |
+| Cloning named studio layouts | Theft, not craft |
 | Feature-band scroll with GSAP lipstick | Motion without story |
 
-## Active Theory–class transferable principles
+## Award-level transferable principles
 
 - Immersive world first; UI almost invisible.
 - Technical spectacle serves narrative clarity — not demo-reel noise.
