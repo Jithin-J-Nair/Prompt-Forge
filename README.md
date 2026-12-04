@@ -13,7 +13,7 @@ Deterministic, template-based specs for AI coding agents — no LLM calls inside
 [![CI](https://github.com/Jithin-J-Nair/Prompt-Forge/actions/workflows/ci.yml/badge.svg)](https://github.com/Jithin-J-Nair/Prompt-Forge/actions/workflows/ci.yml)
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/Jithin-J-Nair/Prompt-Forge&envDescription=Optional%20DATABASE_URL%20for%20durable%20library%20storage&project-name=promptforge&repository-name=Prompt-Forge)
 
-**Live demo:** <!-- DEMO_URL --> _(not deployed yet — CLI, MCP, and local UI work with zero config)_
+**Live demo:** [prompt-forge-eta-six.vercel.app](https://prompt-forge-eta-six.vercel.app) — `/`, `/showcase`, `/playground`, `/forge`, `/score`
 
 </div>
 

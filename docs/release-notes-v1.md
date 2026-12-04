@@ -1,6 +1,8 @@
 # PromptForge v1.0.0 — release notes draft
 
-Draft for the GitHub Release / npm tag. Owner fills publish date and demo URL before shipping.
+Draft for the GitHub Release / npm tag. Owner fills the publish date before shipping.
+
+**Live demo:** [https://prompt-forge-eta-six.vercel.app](https://prompt-forge-eta-six.vercel.app)
 
 ## Highlights
 
