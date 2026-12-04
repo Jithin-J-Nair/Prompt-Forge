@@ -31,7 +31,7 @@ const CONCEPT_BANK: ConceptSeed[] = [
       "Act III: capabilities as tool constellations you can rearrange.",
       "Finale: pull back to the full system; contact is a docking hatch.",
     ],
-    why: "Maps portfolio browsing to exploration — Active Theory's 'pilot through a world' pattern — without fake award claims.",
+    why: "Maps portfolio browsing to exploration — an award-level 'pilot through a world' pattern — without fake award claims.",
     moods: ["portfolio", "immersive", "cinematic"],
     industries: ["agency", "portfolio"],
     paletteStory: "Near-void ink, warm paper highlights, one signal accent from the forged palette — no purple glow soup.",

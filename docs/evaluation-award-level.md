@@ -1,4 +1,4 @@
-# Evaluation: can PromptForge specs drive Active Theory–level sites?
+# Evaluation: can PromptForge specs drive award-level sites?
 
 Honest grading of whether a coding agent (Claude Code / Cursor / Codex), given **only** the forged spec, could reasonably produce an award-bar immersive site: full-screen WebGL, custom shaders, cinematic scroll camera, seamless transitions, sound, micro-interactions, ~60fps on mid devices.
 

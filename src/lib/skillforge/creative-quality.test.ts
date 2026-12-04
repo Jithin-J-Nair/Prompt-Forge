@@ -107,7 +107,7 @@ test("edge: explicit no-WebGL immersive brief prefers editorial and hard-rejects
 
 test("conflict: SaaS category + WebGL brief stays job-first (no spectacle hijack)", () => {
   const brief =
-    "Immersive WebGL climate ocean like activetheory with shader chapters for scientists";
+    "Immersive WebGL climate ocean with award-level immersive craft with shader chapters for scientists";
   assert.equal(detectCategoryMode("saas", brief), "saas");
   assert.equal(isFunctionalCategory("saas"), true);
 
@@ -237,7 +237,7 @@ test("unusual categories: mobile / automation / analytics / marketplace resolve 
 
 test("diversity: distinct immersive briefs yield distinct winners, fingerprints, and north stars", () => {
   const briefs = [
-    "Climate lab living data ocean for scientists like activetheory.net",
+    "Climate lab living data ocean for scientists with award-level immersive craft",
     "Music festival stage haze ticket invite with strobe chapters",
     "Perfume atelier glass scent chapters and intimate booking invite",
     "Architecture studio axonometric scroll with quiet type chapters",
@@ -308,7 +308,7 @@ test("sensitivity: changing the brief materially changes the composed experience
   }> = [
     {
       categoryKey: "awwwards-website",
-      a: "Climate lab living data ocean for scientists like activetheory.net",
+      a: "Climate lab living data ocean for scientists with award-level immersive craft",
       b: "Climate lab PDF archive search for scientists — no WebGL, typographic chapters",
       aMust: /ocean|climate|data|world/i,
       bMust: /archive|editorial|typograph|pdf/i,
@@ -381,9 +381,9 @@ test("sensitivity: changing the brief materially changes the composed experience
 
 test("sensitivity: synonym-only paraphrase stays same winner family but still tracks wording", () => {
   const a =
-    "Immersive WebGL climate observatory for scientists — living data ocean with R3F chapters like activetheory.net";
+    "Immersive WebGL climate observatory for scientists — living data ocean with R3F chapters with award-level immersive craft";
   const b =
-    "Immersive WebGL climate observatory for scientists — living data ocean with R3F chapters like activetheory.net";
+    "Immersive WebGL climate observatory for scientists — living data ocean with R3F chapters with award-level immersive craft";
   const left = exploreAndSelectConcept({ categoryKey: "threejs-experience", brief: a });
   const right = exploreAndSelectConcept({ categoryKey: "threejs-experience", brief: b });
   assert.equal(left.selected.id, right.selected.id);
@@ -394,7 +394,7 @@ test("sensitivity: synonym-only paraphrase stays same winner family but still tr
 
   // Tiny wording change that keeps motifs should not flip to a foil
   const tweaked =
-    "Immersive WebGL climate observatory for research scientists — living data ocean with R3F chapters like activetheory.net";
+    "Immersive WebGL climate observatory for research scientists — living data ocean with R3F chapters with award-level immersive craft";
   const t = exploreAndSelectConcept({ categoryKey: "threejs-experience", brief: tweaked });
   assert.match(t.selected.id, /^world-/);
   assert.ok(!t.hardRejected.some((r) => r.id === t.selected.id));

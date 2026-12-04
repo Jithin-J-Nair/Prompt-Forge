@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  Flame, Check, ArrowUpRight, AlertTriangle, RotateCcw, Sparkles,
+  Flame, Check, ArrowUpRight, AlertTriangle, RotateCcw, Sparkles, Link2,
 } from "lucide-react";
 import clsx from "clsx";
 import type { EnhancedSpec } from "@/lib/engine/enhancer";
@@ -38,7 +38,18 @@ const LAYER_KEYS: MessageKey[] = [
   "layer.definitionOfDone",
 ];
 
-export function ForgeConsole() {
+function buildSharePath(base: string, prompt: string, tier: "standard" | "award") {
+  const q = new URLSearchParams();
+  q.set("q", prompt);
+  if (tier === "award") q.set("tier", "award");
+  return `${base}?${q.toString()}`;
+}
+
+export function ForgeConsole({
+  shareBasePath = "/forge",
+}: {
+  shareBasePath?: string;
+} = {}) {
   const { locale, t } = useLocale();
   const router = useRouter();
   const params = useSearchParams();
@@ -48,6 +59,7 @@ export function ForgeConsole() {
   const [stage, setStage] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<ForgeResult | null>(null);
+  const [shareCopied, setShareCopied] = useState(false);
   const autoRan = useRef(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const dateLocale = useMemo(() => (locale === "ja" ? "ja-JP" : "en-US"), [locale]);
@@ -83,8 +95,9 @@ export function ForgeConsole() {
   );
 
   const forge = useCallback(
-    async (raw?: string) => {
+    async (raw?: string, tierOverride?: "standard" | "award") => {
       const prompt = (raw ?? brief).trim();
+      const activeTier = tierOverride ?? tier;
       if (prompt.length < 3 || phase === "forging") {
         if (prompt.length < 3) setError(t("forge.errorShort"));
         return;
@@ -94,12 +107,13 @@ export function ForgeConsole() {
       setError(null);
       setResult(null);
       setStage(0);
+      if (tierOverride) setTier(tierOverride);
 
       try {
         const res = await fetch("/api/enhance", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ prompt, tier }),
+          body: JSON.stringify({ prompt, tier: activeTier }),
         });
         const data = await res.json();
         if (!res.ok) {
@@ -116,6 +130,7 @@ export function ForgeConsole() {
           setTimeout(() => {
             setResult(r);
             setPhase("done");
+            router.replace(buildSharePath(shareBasePath, prompt, activeTier), { scroll: false });
           }, 190 * total + 320),
         );
       } catch {
@@ -123,20 +138,37 @@ export function ForgeConsole() {
         setPhase("error");
       }
     },
-    [brief, phase, t, tier],
+    [brief, phase, router, shareBasePath, t, tier],
   );
 
   useEffect(() => {
-    const q = params.get("q");
+    const q = params.get("q") ?? params.get("brief");
+    const tierParam = params.get("tier");
+    const nextTier: "standard" | "award" =
+      tierParam === "award" || tierParam === "experience" ? "award" : "standard";
     if (q && !autoRan.current) {
       autoRan.current = true;
       const v = q.slice(0, 400);
       setBrief(v);
-      void forge(v);
-      router.replace("/forge", { scroll: false });
+      setTier(nextTier);
+      void forge(v, nextTier);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params]);
+
+  const copyShareLink = async () => {
+    const prompt = brief.trim();
+    if (prompt.length < 3) return;
+    const path = buildSharePath(shareBasePath, prompt, tier);
+    const url = `${window.location.origin}${path}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setShareCopied(true);
+      window.setTimeout(() => setShareCopied(false), 1600);
+    } catch {
+      /* ignore */
+    }
+  };
 
   const labels = stageLabels(result?.spec ?? null);
 
@@ -219,6 +251,16 @@ export function ForgeConsole() {
               )}
             </button>
 
+            <button
+              type="button"
+              onClick={() => void copyShareLink()}
+              disabled={brief.trim().length < 3}
+              className="btn btn-outline btn-block mt-3 gap-2"
+            >
+              {shareCopied ? <Check className="size-3.5" /> : <Link2 className="size-3.5" />}
+              {shareCopied ? "Link copied" : "Copy share link"}
+            </button>
+
             {phase === "done" && (
               <button
                 type="button"
@@ -227,8 +269,9 @@ export function ForgeConsole() {
                   setPhase("idle");
                   setResult(null);
                   setStage(0);
+                  router.replace(shareBasePath, { scroll: false });
                 }}
-                className="btn btn-outline btn-block mt-3 gap-2"
+                className="btn btn-ghost btn-block mt-3 gap-2"
               >
                 <RotateCcw className="size-3.5" />
                 {t("forge.startOver")}

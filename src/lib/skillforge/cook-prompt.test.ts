@@ -13,7 +13,7 @@ test("catalog bumped for god-level cook surface", () => {
 test("COOK prompt is a single pasteable agent build brief", () => {
   const preview = composeProjectPreview({
     categoryKey: "awwwards-website",
-    brief: "Awwwards site like activetheory.net",
+    brief: "Awwwards site with award-level immersive craft",
   });
   const cook = buildCookPrompt(preview);
   assert.match(cook, /SKILLFORGE COOK\.md — BRAIN/);
@@ -30,7 +30,7 @@ test("COOK prompt is a single pasteable agent build brief", () => {
 });
 
 test("short-brief expansion enriches immersive DNA without rewriting Vision", () => {
-  const brief = "Awwwards site like activetheory.net";
+  const brief = "Awwwards site with award-level immersive craft";
   const expansion = expandBriefHypotheses({
     brief,
     categoryKey: "awwwards-website",
