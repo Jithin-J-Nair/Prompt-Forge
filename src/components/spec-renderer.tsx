@@ -6,6 +6,11 @@ import {
   LayoutGrid, Layers, PenLine, MousePointerClick, Cpu, Search, Database, Trophy,
 } from "lucide-react";
 import type { EnhancedSpec } from "@/lib/engine/enhancer";
+import {
+  defaultFilename,
+  renderExport,
+  type ExportFormat,
+} from "@/lib/export/formats";
 import { SectionLabel } from "@/components/chrome";
 
 /* ----------------------------- utilities ----------------------------- */
@@ -55,6 +60,31 @@ function downloadMd(filename: string, content: string) {
   a.download = filename;
   a.click();
   URL.revokeObjectURL(url);
+}
+
+function AgentExportMenu({ spec }: { spec: EnhancedSpec }) {
+  const formats: { id: ExportFormat; label: string }[] = [
+    { id: "claude", label: "CLAUDE.md" },
+    { id: "agents", label: "AGENTS.md" },
+    { id: "cursor", label: "Cursor rule (.mdc)" },
+  ];
+
+  return (
+    <div className="flex flex-wrap gap-2">
+      {formats.map((f) => (
+        <button
+          key={f.id}
+          type="button"
+          onClick={() => downloadMd(defaultFilename(spec, f.id), renderExport(spec, f.id))}
+          className="btn btn-outline btn-sm gap-2"
+          aria-label={`Download ${f.label}`}
+        >
+          <Download className="size-3.5" />
+          {f.label}
+        </button>
+      ))}
+    </div>
+  );
 }
 
 /* ----------------------------- section shell ----------------------------- */
@@ -486,11 +516,19 @@ export function SpecRenderer({ spec, createdAt }: { spec: EnhancedSpec; createdA
             {spec.megaPrompt}
           </pre>
         </div>
-        <div className="mt-6 flex flex-wrap items-center gap-3">
-          <CopyButton text={spec.megaPrompt} label="Copy the whole thing" />
-          <p className="font-mono text-[11px] tracking-[0.12em] text-base-content/55 uppercase">
-            Definition of done included — no builder left guessing.
-          </p>
+        <div className="mt-6 flex flex-col gap-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <CopyButton text={spec.megaPrompt} label="Copy the whole thing" />
+            <p className="font-mono text-[11px] tracking-[0.12em] text-base-content/55 uppercase">
+              Definition of done included — no builder left guessing.
+            </p>
+          </div>
+          <div>
+            <p className="mb-2 font-mono text-[11px] tracking-[0.14em] text-base-content/55 uppercase">
+              Agent file exports
+            </p>
+            <AgentExportMenu spec={spec} />
+          </div>
         </div>
       </Section>
     </div>

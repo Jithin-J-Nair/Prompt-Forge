@@ -8,13 +8,13 @@ Deterministic, template-based specs for AI coding agents — no LLM calls inside
 
 [![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs&logoColor=white)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Drizzle-4169E1?logo=postgresql&logoColor=white)](https://orm.drizzle.team/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-optional-4169E1?logo=postgresql&logoColor=white)](https://orm.drizzle.team/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![CI](https://github.com/Jithin-J-Nair/Prompt-Forge/actions/workflows/ci.yml/badge.svg)](https://github.com/Jithin-J-Nair/Prompt-Forge/actions/workflows/ci.yml)
 
-**Live demo:** <!-- DEMO_URL --> _(not deployed yet — run locally with the quick start below)_
+**Live demo:** <!-- DEMO_URL --> _(not deployed yet — CLI and local UI work with zero config)_
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/Jithin-J-Nair/Prompt-Forge&env=DATABASE_URL&envDescription=PostgreSQL%20connection%20string%20(required)&project-name=promptforge&repository-name=Prompt-Forge)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/Jithin-J-Nair/Prompt-Forge&envDescription=Optional%20DATABASE_URL%20for%20durable%20library%20storage&project-name=promptforge&repository-name=Prompt-Forge)
 
 </div>
 
@@ -40,80 +40,72 @@ AI coding agents (Claude Code, Cursor, and friends) build better sites when you 
 
 PromptForge turns that vague sentence into the contract. It classifies your brief against **18 industry profiles**, then assembles a **12-section mega prompt** from templates and heuristics. The output is **deterministic**: same brief → same structure. The forge does **not** call an LLM or any external model API.
 
-Paste the mega prompt into your coding agent and let *that* model do the building.
+Paste the mega prompt into your coding agent — or export `CLAUDE.md` / `AGENTS.md` / a Cursor rule — and let *that* model do the building.
 
 ## Features
 
+- **CLI** — `npm run forge -- "a gym website"` prints or writes a mega prompt; `--format claude|agents|cursor` for agent-native files
+- **Zero-config try-it** — `npm run dev` works without PostgreSQL (in-memory store). Set `DATABASE_URL` only when you want a durable library
 - **One-line → 12-section build spec** — mission, brand, design tokens, layout law, page blueprints, components, copy, motion, stack, SEO/a11y, backend, and definition of done
 - **18 industry profiles** (+ generic fallback) — fitness, coffee, restaurant, SaaS, ecommerce, agency, portfolio, real estate, health, education, fintech, travel, beauty, events, AI product, music, nonprofit, legal
-- **Deterministic engine** — keyword scoring + templates; no OpenAI/Anthropic/etc. keys required for generation
+- **Deterministic engine** — keyword scoring + templates; no OpenAI/Anthropic/etc. keys required
+- **Agent exports** — copy/download mega markdown, plus CLAUDE.md, AGENTS.md, and Cursor `.mdc` wrappers
+- **Example gallery** — real forged specs in [`examples/`](examples/)
 - **Definition of done with Lighthouse targets** — Performance ≥ 90, Accessibility = 100, SEO = 100 (mobile)
-- **Saved spec library** — Postgres-backed history, permanent `/spec/[id]` pages, copy & download
-- **Example sparks** — curated briefs for every industry so you can try the forge in seconds
+- **Saved spec library** — memory store by default; Postgres when `DATABASE_URL` is set
 - **Agent skill** — install `skills/promptforge` so Claude Code / Cursor can emit the same style of spec offline
 
-## Quick start
+## Quick start (no database)
 
-Verified locally on Node 22 + PostgreSQL 16.
-
-**Prerequisites:** Node.js 20.9+, npm, PostgreSQL 14+
+Verified on Node 22. PostgreSQL is **optional**.
 
 ```bash
 git clone https://github.com/Jithin-J-Nair/Prompt-Forge.git
 cd Prompt-Forge
 npm install
-cp .env.example .env
-# edit DATABASE_URL if your Postgres user/db differ from the defaults
-npx drizzle-kit push
+npm run forge -- "make a website for a gym"
+npm run forge -- "make a website for a gym" -o gym-spec.md
+npm run forge -- "make a website for a gym" --format claude -o CLAUDE.md
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000), then try the **Legacy forge** at [/forge](http://localhost:3000/forge) with:
-
-```text
-make a website for a gym
-```
-
-Smoke-check the API:
+Open [http://localhost:3000/forge](http://localhost:3000/forge) and try the same brief in the UI.
 
 ```bash
 curl http://localhost:3000/api/health
-# {"ok":true}
+# {"ok":true,"store":"memory",...}
 
 curl -X POST http://localhost:3000/api/enhance \
   -H "Content-Type: application/json" \
   -d '{"prompt":"make a website for a gym"}'
 ```
 
-> Generation still returns a full spec if the DB insert fails (`ephemeral: true`). Saving to the library and `/api/health` need a working `DATABASE_URL`.
+### Optional PostgreSQL (durable library)
 
-### Environment
+```bash
+cp .env.example .env
+# set DATABASE_URL=postgresql://...
+npx drizzle-kit push
+npm run dev
+```
 
 | Variable | Required | Description |
 | --- | --- | --- |
-| `DATABASE_URL` | Yes | PostgreSQL connection string for the app and `drizzle-kit` |
-
-See [`.env.example`](.env.example). On Vercel, set `DATABASE_URL` to a hosted Postgres URL (Neon, Supabase, Vercel Postgres, etc.), then run `npx drizzle-kit push` against that database once before first traffic.
+| `DATABASE_URL` | No | When set, library + `/spec/[id]` use Postgres. When unset, an in-memory store is used for the session. |
 
 ## Use the generated spec with Claude Code / Cursor
 
-1. Forge a brief in the app (or generate one via the agent skill below).
-2. Copy the **Mega Prompt** section (or download the saved markdown).
-3. In a fresh project folder, open Claude Code or Cursor Agent and paste something like:
+1. Forge via CLI, UI, or the agent skill.
+2. Copy the mega prompt, or download **CLAUDE.md** / **AGENTS.md** / a Cursor rule from the result.
+3. In a fresh project folder, point your coding agent at the file and ask it to execute the Definition of Done.
 
 ```text
 Build this website from the attached specification. Treat every section as a
 contract. Start with the tech stack and design tokens, then components, then
 pages in the listed order. Stop when the Definition of Done checklist passes.
-
-<paste mega prompt here>
 ```
 
-4. Point the agent at the DoD / Lighthouse targets before you call the work finished.
-
 ## Install the PromptForge agent skill
-
-The repo ships a Claude Code / Cursor-compatible skill that produces a PromptForge-style 12-section spec from a one-line idea — useful when you are already inside an agent session and do not want to open the web UI.
 
 **Claude Code**
 
@@ -129,35 +121,34 @@ mkdir -p .agents/skills
 cp -R skills/promptforge .agents/skills/promptforge
 ```
 
-Or clone this repo and reference `skills/promptforge/SKILL.md` from your agent’s skill path. Then ask:
+Then ask:
 
 ```text
 Using the promptforge skill, forge a build spec for: booking site for nine off-grid cabins
 ```
 
+## Examples
+
+Browse checked-in specs under [`examples/`](examples/) — gym, cabin booking, SaaS invoicing, clinic, coffee roastery — plus sample agent exports in [`examples/exports/`](examples/exports/).
+
 ## Project structure
 
 ```text
 .
+├── bin/promptforge.js       # CLI launcher
+├── examples/                # forged mega prompts + agent exports
 ├── src/
-│   ├── app/                 # Next.js App Router pages + API routes
-│   │   ├── api/enhance      # POST — forge a website build spec
-│   │   ├── api/prompts      # saved spec library
-│   │   ├── api/templates    # example briefs
-│   │   ├── api/health       # DB health check
-│   │   ├── forge/           # legacy 12-section forge UI
-│   │   ├── library/         # saved specs
-│   │   └── spec/[id]/       # permanent spec page
-│   ├── components/          # UI
-│   ├── db/                  # Drizzle schema + pool
+│   ├── cli/promptforge.ts   # forge CLI
+│   ├── app/                 # Next.js App Router + API
+│   ├── components/
+│   ├── db/                  # Drizzle schema (optional Postgres)
 │   └── lib/
 │       ├── engine/          # industries + deterministic enhancer
-│       ├── templates.ts     # example prompts
+│       ├── export/          # CLAUDE.md / AGENTS.md / Cursor wrappers
+│       ├── store/           # memory | postgres persistence
 │       └── skillforge/      # expertise-package composer (separate path)
-├── skills/promptforge/      # installable agent skill (this README)
-├── docs/assets/             # screenshots + demo GIF
-├── .env.example
-├── drizzle.config.ts
+├── skills/promptforge/      # installable agent skill
+├── docs/audit-2026-12.md    # adoption audit
 └── vercel.json
 ```
 
@@ -168,16 +159,15 @@ Using the promptforge skill, forge a build spec for: booking site for nine off-g
 | `/` | Landing |
 | `/forge` | Twelve-section website build-spec forge |
 | `/library` | Saved specifications |
-| `/spec/[id]` | Permanent saved spec |
-| `POST /api/enhance` | Generate + optionally persist a spec |
+| `/spec/[id]` | Spec page (memory or Postgres) |
+| `POST /api/enhance` | Generate + persist a spec |
 
 ## Roadmap
 
-- Auth + rate limiting before a public demo URL
+- Hosted demo URL + light rate limiting
 - More industry profiles (see [good first issues](docs/good-first-issues.md))
-- Export formats (Markdown download polish, Claude Projects / Cursor rules stubs)
-- Stronger ephemeral/offline mode when Postgres is unavailable
-- Live demo link once a hosted Postgres + Vercel deploy is wired
+- Optional BYO-API-key LLM polish (deterministic mode stays default)
+- Clearer naming for SkillForge compose vs website forge
 
 ## Contributing
 
@@ -186,6 +176,8 @@ Contributions welcome — especially new industry profiles and docs polish.
 1. Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md)
 2. Open an issue or grab one from [docs/good-first-issues.md](docs/good-first-issues.md)
 3. Fork → branch → PR
+
+See the December 2026 adoption audit: [docs/audit-2026-12.md](docs/audit-2026-12.md).
 
 ## License
 

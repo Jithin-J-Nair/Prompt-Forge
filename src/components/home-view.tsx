@@ -162,8 +162,8 @@ function HowItWorksPinned() {
 
   useEffect(() => {
     if (reduce) {
-      setActive(STEP_DEFS.length - 1);
-      return;
+      const t = window.setTimeout(() => setActive(STEP_DEFS.length - 1), 0);
+      return () => window.clearTimeout(t);
     }
 
     const onScroll = () => {
@@ -181,10 +181,11 @@ function HowItWorksPinned() {
       setActive(idx);
     };
 
-    onScroll();
+    const boot = window.setTimeout(onScroll, 0);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     return () => {
+      window.clearTimeout(boot);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
