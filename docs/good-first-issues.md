@@ -179,3 +179,115 @@ A fresh database shows an empty library. A warmer empty state that deep-links to
 Add these on the repo **About** topics field:
 
 `nextjs` · `typescript` · `postgresql` · `drizzle-orm` · `prompt-engineering` · `ai-agents` · `claude-code` · `cursor` · `build-spec` · `developer-tools` · `tailwindcss` · `open-source`
+
+---
+
+# New drafts (December 2026 audit — not yet opened)
+
+Issues **#28–#35** already cover the eight drafts above. These five are additional, scoped starters identified in [docs/audit-2026-12.md](./audit-2026-12.md) and left undone on purpose.
+
+---
+
+## 9. Rename “Legacy forge” nav label to the product’s real name
+
+**Title:** `[ux] Stop calling the website forge “Legacy”`
+
+**Body:**
+
+### Context
+The twelve-section website mega prompt is the product people star PromptForge for, but the nav still labels it **Legacy forge** (`nav.legacyForge` in `src/lib/i18n/messages.ts`). That reads like deprecated UI and sends people to SkillForge by mistake.
+
+### Acceptance criteria
+- [ ] En + Jp nav/copy no longer say “Legacy” for `/forge`
+- [ ] Prefer a clear label such as “Website forge” / “Build spec” (keep SkillForge compose distinct)
+- [ ] Landing or forge intro one-liner updated if it still says “legacy”
+- [ ] No route renames required for this issue
+
+### Files to touch
+- `src/lib/i18n/messages.ts`
+- Possibly `src/components/chrome.tsx` / forge intro copy only if needed
+
+---
+
+## 10. Persist memory-store specs across `next dev` restarts via local SQLite
+
+**Title:** `[feat] Optional SQLite file store when DATABASE_URL is unset`
+
+**Body:**
+
+### Context
+Zero-config mode currently uses an in-process Map (`src/lib/store/memory.ts`). Specs disappear when the Next process restarts. A file-backed SQLite fallback would keep try-it mode durable without requiring Postgres.
+
+### Acceptance criteria
+- [ ] When `DATABASE_URL` is unset, store prompts in a local SQLite file (e.g. `.data/promptforge.sqlite`, gitignored)
+- [ ] `/library` and `/spec/[id]` survive `npm run dev` restarts
+- [ ] Postgres path unchanged when `DATABASE_URL` is set
+- [ ] Document the file path in README + `.gitignore`
+- [ ] Unit test covers save → restart simulation (new store instance reading the same file)
+
+### Files to touch
+- `src/lib/store/*`
+- `.gitignore`, `README.md`, `package.json` (sqlite driver if needed)
+
+---
+
+## 11. Accessibility pass on the forged spec mega block
+
+**Title:** `[a11y] Improve landmarks and skip link inside SpecRenderer`
+
+**Body:**
+
+### Context
+The mega prompt is a large `<pre>` inside `src/components/spec-renderer.tsx`. Keyboard and screen-reader users benefit from clearer section landmarks and a skip control past the long markdown preview.
+
+### Acceptance criteria
+- [ ] Each numbered section uses a consistent heading level / `aria-labelledby` pattern
+- [ ] “Skip to mega prompt” or “Skip past mega prompt” control available when the result is shown
+- [ ] Focus ring remains visible on copy/download/export controls
+- [ ] No visual redesign required — behavior/semantics only
+- [ ] Manual keyboard check notes in the PR description
+
+### Files to touch
+- `src/components/spec-renderer.tsx`
+
+---
+
+## 12. Document CLI exit codes and add `--stdout-json` schema note
+
+**Title:** `[docs] CLI reference for formats, exit codes, and JSON shape`
+
+**Body:**
+
+### Context
+`src/cli/promptforge.ts` supports `-o`, `--format`, and `--json`, but README only shows happy-path examples. Agent wrappers and scripts need a short contract.
+
+### Acceptance criteria
+- [ ] New `docs/cli.md` (or README subsection) lists formats `mega|claude|agents|cursor`
+- [ ] Documents exit codes: `0` success, `1` usage/validation error
+- [ ] Documents `--json` top-level keys (`format`, `filename`, `industryId`, `brandName`, `export`, `spec`, …)
+- [ ] Links from README Quick start
+
+### Files to touch
+- `docs/cli.md` and/or `README.md`
+
+---
+
+## 13. Show store mode (memory vs postgres) in the forge UI chrome
+
+**Title:** `[ui] Surface active store mode near the forge result`
+
+**Body:**
+
+### Context
+`/api/health` and enhance responses already expose `store: "memory" | "postgres"`. The UI never says which mode is active, so users cannot tell whether library entries will survive a restart.
+
+### Acceptance criteria
+- [ ] After a successful forge (or on forge page load via `/api/health`), show a quiet status line: e.g. “Saving to session memory” vs “Saving to Postgres”
+- [ ] En + Jp strings via i18n
+- [ ] Does not implement the ephemeral-failure banner from issue #31 (separate concern)
+- [ ] No new dependencies
+
+### Files to touch
+- `src/components/forge-console.tsx`
+- `src/lib/i18n/messages.ts`
+

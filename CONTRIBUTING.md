@@ -8,12 +8,19 @@ Participation is governed by [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
 ## Development setup
 
-Prerequisites: **Node.js 20.9+**, **npm**, **PostgreSQL 14+**.
+Prerequisites: **Node.js 20.9+**, **npm**. PostgreSQL is optional (in-memory store when `DATABASE_URL` is unset).
 
 ```bash
 git clone https://github.com/Jithin-J-Nair/Prompt-Forge.git
 cd Prompt-Forge
 npm install
+npm run forge -- "make a website for a gym"   # no DB required
+npm run dev                                   # UI + API on memory store
+```
+
+For a durable library across restarts:
+
+```bash
 cp .env.example .env
 # set DATABASE_URL to your local Postgres
 npx drizzle-kit push
@@ -26,6 +33,7 @@ Useful checks before you open a PR:
 npm run lint
 npm run typecheck
 npm test
+npm run forge -- "make a website for a gym" | head
 npm run build
 ```
 
@@ -35,6 +43,8 @@ App entry points you will touch most often:
 | --- | --- |
 | `src/lib/engine/industries.ts` | Industry profiles |
 | `src/lib/engine/enhancer.ts` | Spec assembly + mega prompt |
+| `src/lib/export/formats.ts` | CLAUDE.md / AGENTS.md / Cursor exports |
+| `src/cli/promptforge.ts` | CLI |
 | `src/lib/templates.ts` | Example briefs on `/forge` |
 | `src/app/api/enhance/route.ts` | Forge API |
 | `skills/promptforge/SKILL.md` | Offline agent skill (keep section contract in sync) |

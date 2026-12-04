@@ -29,10 +29,14 @@ jobs:
         run: npm ci
       - name: Typecheck
         run: npm run typecheck
+      - name: Lint
+        run: npm run lint
       - name: Unit tests
         run: npm test
-      - name: Production build
+      - name: CLI smoke
+        run: npm run forge -- "make a website for a gym" | head -n 20
+      - name: Production build (memory store / no DATABASE_URL)
         run: npm run build
         env:
           NEXT_TELEMETRY_DISABLED: 1
-          DATABASE_URL: postgresql://promptforge:promptforge@127.0.0.1:5432/promptforge
+

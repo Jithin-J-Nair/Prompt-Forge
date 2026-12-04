@@ -1,7 +1,5 @@
-import { desc } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { db } from "@/db";
-import { skillforgePackages } from "@/db/schema";
+import { getStore } from "@/lib/store";
 import type { CompositionPreview } from "@/lib/skillforge/types";
 
 export const dynamic = "force-dynamic";
@@ -28,25 +26,11 @@ export async function GET(request: Request) {
   const limit = Math.min(Number(url.searchParams.get("limit") ?? "12") || 12, 50);
 
   try {
-    const rows = await db
-      .select({
-        id: skillforgePackages.id,
-        title: skillforgePackages.title,
-        brief: skillforgePackages.brief,
-        categoryKey: skillforgePackages.categoryKey,
-        categoryLabel: skillforgePackages.categoryLabel,
-        accepted: skillforgePackages.accepted,
-        previewStatus: skillforgePackages.previewStatus,
-        graphHash: skillforgePackages.graphHash,
-        catalogVersion: skillforgePackages.catalogVersion,
-        createdAt: skillforgePackages.createdAt,
-      })
-      .from(skillforgePackages)
-      .orderBy(desc(skillforgePackages.createdAt))
-      .limit(limit);
+    const store = getStore();
+    const rows = await store.listSkillforgePackages(limit);
 
     return NextResponse.json(
-      { packages: rows, total: rows.length },
+      { packages: rows, total: rows.length, store: store.mode },
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch (error) {
@@ -95,30 +79,29 @@ export async function POST(request: Request) {
       : preview.brief.slice(0, 80);
 
   try {
-    const [row] = await db
-      .insert(skillforgePackages)
-      .values({
-        title,
-        brief: preview.brief,
-        categoryKey: preview.categoryKey,
-        categoryLabel: preview.categoryLabel,
-        accepted: preview.accepted,
-        previewStatus: preview.previewStatus,
-        graphHash: preview.graphHash,
-        catalogVersion: preview.catalogVersion,
-        exportMarkdown: preview.exportMarkdown,
-        preview,
-      })
-      .returning({
-        id: skillforgePackages.id,
-        createdAt: skillforgePackages.createdAt,
-        title: skillforgePackages.title,
-        accepted: skillforgePackages.accepted,
-        categoryKey: skillforgePackages.categoryKey,
-      });
+    const store = getStore();
+    const row = await store.saveSkillforgePackage({
+      title,
+      brief: preview.brief,
+      categoryKey: preview.categoryKey,
+      categoryLabel: preview.categoryLabel,
+      accepted: preview.accepted,
+      previewStatus: preview.previewStatus,
+      graphHash: preview.graphHash,
+      catalogVersion: preview.catalogVersion,
+      exportMarkdown: preview.exportMarkdown,
+      preview,
+    });
 
     return NextResponse.json(
-      { id: row.id, createdAt: row.createdAt, title: row.title, accepted: row.accepted, categoryKey: row.categoryKey },
+      {
+        id: row.id,
+        createdAt: row.createdAt,
+        title: row.title,
+        accepted: row.accepted,
+        categoryKey: row.categoryKey,
+        store: store.mode,
+      },
       { status: 201, headers: { "Cache-Control": "no-store" } },
     );
   } catch (error) {
