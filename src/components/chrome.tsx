@@ -9,16 +9,16 @@ import { Logo } from "@/components/logo";
 import { useLocale, type Locale } from "@/lib/i18n";
 
 const NAV_HREFS = [
+  { href: "/playground", key: "nav.playground" as const },
+  { href: "/showcase", key: "nav.showcase" as const },
   { href: "/skillforge", key: "nav.compose" as const },
-  { href: "/promptforge", key: "nav.body" as const },
-  { href: "/forge", key: "nav.legacyForge" as const },
   { href: "/library", key: "nav.library" as const },
 ];
 
 function isActive(pathname: string, href: string) {
+  if (href === "/playground") return pathname.startsWith("/playground") || pathname === "/forge";
+  if (href === "/showcase") return pathname.startsWith("/showcase");
   if (href === "/skillforge") return pathname.startsWith("/skillforge");
-  if (href === "/promptforge") return pathname.startsWith("/promptforge");
-  if (href === "/forge") return pathname === "/forge";
   if (href === "/library") return pathname.startsWith("/library");
   return false;
 }
@@ -101,8 +101,8 @@ export function Nav() {
 
         <div className="flex items-center gap-2 sm:gap-3">
           <LanguageToggle />
-          <Link href="/skillforge" className="btn btn-primary btn-sm" onClick={closeMenu}>
-            {t("nav.composePack")}
+          <Link href="/playground" className="btn btn-primary btn-sm" onClick={closeMenu}>
+            {t("nav.playgroundCta")}
           </Link>
         </div>
       </div>
@@ -173,18 +173,18 @@ export function Footer() {
           <h2 className="font-display text-sm font-semibold text-base-content">{t("footer.surfaces")}</h2>
           <ul className="mt-3 grid gap-2 text-sm text-base-content/70">
             <li>
+              <Link href="/playground" className="link link-hover text-base-content/70">
+                {t("footer.playground")}
+              </Link>
+            </li>
+            <li>
+              <Link href="/showcase" className="link link-hover text-base-content/70">
+                {t("footer.showcase")}
+              </Link>
+            </li>
+            <li>
               <Link href="/skillforge" className="link link-hover text-base-content/70">
                 {t("footer.composeSkillforge")}
-              </Link>
-            </li>
-            <li>
-              <Link href="/promptforge" className="link link-hover text-base-content/70">
-                {t("footer.bodyPromptforge")}
-              </Link>
-            </li>
-            <li>
-              <Link href="/forge" className="link link-hover text-base-content/70">
-                {t("footer.legacyForge")}
               </Link>
             </li>
             <li>

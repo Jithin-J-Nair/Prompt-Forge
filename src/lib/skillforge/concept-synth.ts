@@ -169,7 +169,6 @@ const STOP = new Set([
   "should",
   "would",
   "could",
-  "activetheory",
   "active",
   "theory",
   "scroll",
@@ -515,10 +514,10 @@ function referencePrinciples(ref: string | null): string[] {
   ];
   if (!ref) return base;
   const lower = ref.toLowerCase();
-  if (/activetheory|active\s*theory/i.test(lower) || lower.includes("activetheory")) {
+  if (/awwwards|sotd|site[\s-]?of[\s-]?the[\s-]?day|immersive\s+studio|award[\s-]?level/i.test(lower)) {
     return [
       ...base,
-      "Active Theory posture: immersive world as the product; chrome stays almost invisible.",
+      "Award-level posture: immersive world as the product; chrome stays almost invisible.",
       "Technical spectacle must serve narrative clarity — not demo-reel noise.",
       "Chapter pacing feels scored; interaction teaches the world rules.",
     ];
@@ -586,7 +585,7 @@ function hasPositiveTechSignal(lower: string): boolean {
   ) {
     return false;
   }
-  return /\b(webgl|three\.?js|r3f|shader|webgpu|activetheory|active\s*theory)\b/i.test(lower);
+  return /\b(webgl|three\.?js|r3f|shader|webgpu|awwwards|immersive)\b/i.test(lower);
 }
 
 function detectMaterials(brief: string): string[] {

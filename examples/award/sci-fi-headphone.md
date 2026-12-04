@@ -25,7 +25,7 @@ and product engineering (Next.js, TypeScript, a11y, performance).
 Mission: Build **SIGNATURE: The Signal Object** for brand **SIGNATURE** from the brief “product launch site for a sci-fi headphone”.
 Metaphor: The product is a singular artifact in a black-box volume — light, sound and camera treat it like a spacecraft, not a shop photo.
 World: A sealed chamber with infinite floor grid fading to fog. The sci-fi headphone floats center stage; scroll peels layers, materials, and engineering.
-Quality target: Active Theory–class craft / Awwwards Site-of-the-Day bar on Design, Usability, Creativity, Content — without claiming any award was won.
+Quality target: award-level craft / Awwwards Site-of-the-Day bar on Design, Usability, Creativity, Content — without claiming any award was won.
 Audience feel within 5 seconds: this was directed, not templated.
 
 ## 2 · QUALITY BAR (non-negotiable)
@@ -421,7 +421,7 @@ Score **each shot** plus Cursor, Audio, Page transition, Mobile, Reduced-motion 
 
 | Score | Meaning |
 | --- | --- |
-| 10 | Indistinguishable from a top Active Theory SOTD moment; other developers would inspect the frame. |
+| 10 | Indistinguishable from a top Awwwards SOTD moment; other developers would inspect the frame. |
 | 9 | Studio quality; cinematic and intentional; only nitpicks left. |
 | 7–8 | Impressive but has a giveaway (stiff ease, hitch, generic layout, flat light, text fighting the scene). |
 | ≤ 6 | Tutorial / template energy. Stop and redesign that shot. |

@@ -84,7 +84,7 @@ function buildMasterPrompt(spec: AwardSpec): string {
     `Mission: Build **${c.title}** for brand **${s.brand.name}** from the brief “${s.rawPrompt}”.`,
     `Metaphor: ${c.metaphor}`,
     `World: ${c.world}`,
-    `Quality target: Active Theory–class craft / Awwwards Site-of-the-Day bar on Design, Usability, Creativity, Content — without claiming any award was won.`,
+    `Quality target: award-level craft / Awwwards Site-of-the-Day bar on Design, Usability, Creativity, Content — without claiming any award was won.`,
     `Audience feel within 5 seconds: this was directed, not templated.`,
     "",
     "## 2 · QUALITY BAR (non-negotiable)",

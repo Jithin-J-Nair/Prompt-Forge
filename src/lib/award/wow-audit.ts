@@ -32,7 +32,7 @@ export function buildWowAuditSection(): string {
     "",
     "| Score | Meaning |",
     "| --- | --- |",
-    "| 10 | Indistinguishable from a top Active Theory SOTD moment; other developers would inspect the frame. |",
+    "| 10 | Indistinguishable from a top Awwwards SOTD moment; other developers would inspect the frame. |",
     "| 9 | Studio quality; cinematic and intentional; only nitpicks left. |",
     "| 7–8 | Impressive but has a giveaway (stiff ease, hitch, generic layout, flat light, text fighting the scene). |",
     "| ≤ 6 | Tutorial / template energy. Stop and redesign that shot. |",

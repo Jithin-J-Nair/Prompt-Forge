@@ -25,7 +25,7 @@ and product engineering (Next.js, TypeScript, a11y, performance).
 Mission: Build **PRIMALAB: Body as Circuit** for brand **PRIMALAB** from the brief “a gym website”.
 Metaphor: Training is electricity through a living circuit — classes and PRs are nodes; the camera rides the current.
 World: An abstract gym-cathedral of light beams and force plates. Members don't appear as stock athletes; motion is the subject.
-Quality target: Active Theory–class craft / Awwwards Site-of-the-Day bar on Design, Usability, Creativity, Content — without claiming any award was won.
+Quality target: award-level craft / Awwwards Site-of-the-Day bar on Design, Usability, Creativity, Content — without claiming any award was won.
 Audience feel within 5 seconds: this was directed, not templated.
 
 ## 2 · QUALITY BAR (non-negotiable)
@@ -420,7 +420,7 @@ Score **each shot** plus Cursor, Audio, Page transition, Mobile, Reduced-motion 
 
 | Score | Meaning |
 | --- | --- |
-| 10 | Indistinguishable from a top Active Theory SOTD moment; other developers would inspect the frame. |
+| 10 | Indistinguishable from a top Awwwards SOTD moment; other developers would inspect the frame. |
 | 9 | Studio quality; cinematic and intentional; only nitpicks left. |
 | 7–8 | Impressive but has a giveaway (stiff ease, hitch, generic layout, flat light, text fighting the scene). |
 | ≤ 6 | Tutorial / template energy. Stop and redesign that shot. |

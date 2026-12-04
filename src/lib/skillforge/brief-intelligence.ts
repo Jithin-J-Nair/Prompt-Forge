@@ -415,7 +415,7 @@ function buildDoNotList(mode: CategoryMode, lower: string): string[] {
       ...shared,
       "Do not build a SaaS dashboard chrome posing as an immersive brand world",
       "Do not eager-load all 3D assets on first paint",
-      "Do not clone Lusion/Active Theory signature layouts",
+      "Do not clone named studio signature layouts",
       "Do not use card-grid heroes or floating promo chips in the first viewport",
     ];
   }
