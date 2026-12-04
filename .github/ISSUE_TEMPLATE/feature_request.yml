@@ -1,0 +1,36 @@
+name: Feature request
+description: Suggest an improvement to PromptForge
+title: "[feat] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe the problem first, then the idea. Prefer concrete, scoped requests.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What friction are you hitting today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: What would you like PromptForge to do?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+    validations:
+      required: false
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope notes
+      options:
+        - label: This does not require calling an external LLM from the forge
+        - label: I am willing to open a PR for this
