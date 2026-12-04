@@ -12,6 +12,7 @@ All notable changes to PromptForge are documented here.
 - Composite GitHub Action `.github/actions/prompt-lint` for consumer repos
 - Docs: `docs/mcp.md`, `docs/publishing.md`, `docs/prompt-lint-action.md`, `docs/release-notes-v1.md`, `ROADMAP.md`
 - Additional good-first-issue drafts in `docs/good-first-issues.md`
+- Live demo link: https://prompt-forge-eta-six.vercel.app
 
 ### Notes
 

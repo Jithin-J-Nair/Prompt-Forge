@@ -5,7 +5,7 @@ Directional, not a promise. Items ship when they stay deterministic, MIT-clean, 
 ## Near term
 
 - [ ] Publish `prompt-forge@1.0.0` to npm (see [docs/publishing.md](docs/publishing.md))
-- [ ] Deploy the live demo and replace the README `<!-- DEMO_URL -->` placeholder
+- [x] Live demo deployed: [https://prompt-forge-eta-six.vercel.app](https://prompt-forge-eta-six.vercel.app)
 - [ ] Open the drafted good-first issues from [docs/good-first-issues.md](docs/good-first-issues.md)
 - [ ] More industry profiles (bookstore, pets, coworking — already drafted)
 
