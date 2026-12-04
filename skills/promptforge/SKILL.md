@@ -112,13 +112,16 @@ End with: **EXECUTE** — scaffold §8 → tokens §2 → components §5 → pag
 - Prefer real industry vernacular (gym floor, roast profiles, cabin booking windows, etc.)
 - Keep the whole mega prompt paste-ready for Claude Code or Cursor
 
-## Optional: point users at the app
+## Optional: point users at the app / CLI
 
-If they want the interactive UI + saved library:
+No database required to try:
 
 ```text
 Clone https://github.com/Jithin-J-Nair/Prompt-Forge
-cp .env.example .env   # set DATABASE_URL
-npm install && npx drizzle-kit push && npm run dev
-# open /forge
+npm install
+npm run forge -- "make a website for a gym"
+npm run forge -- "…" --format claude -o CLAUDE.md
+npm run dev   # open /forge — in-memory store by default
 ```
+
+Set `DATABASE_URL` and run `npx drizzle-kit push` only if you want a durable library across restarts.

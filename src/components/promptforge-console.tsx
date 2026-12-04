@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import {
   ArrowLeft,
   Brain,
@@ -30,16 +30,29 @@ function loadBridge(): PromptForgeBridgePayload | null {
   }
 }
 
+function subscribeBridge(onStoreChange: () => void) {
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === null || event.key === PROMPTFORGE_BRIDGE_STORAGE_KEY) {
+      onStoreChange();
+    }
+  };
+  window.addEventListener("storage", onStorage);
+  window.addEventListener("promptforge-bridge", onStoreChange);
+  return () => {
+    window.removeEventListener("storage", onStorage);
+    window.removeEventListener("promptforge-bridge", onStoreChange);
+  };
+}
+
 export function PromptForgeConsole() {
   const { t } = useLocale();
-  const [bridge, setBridge] = useState<PromptForgeBridgePayload | null>(null);
+  const bridge = useSyncExternalStore(subscribeBridge, loadBridge, () => null);
   const [copied, setCopied] = useState<"body" | "cook" | null>(null);
-  const [hydrated, setHydrated] = useState(false);
-
-  useEffect(() => {
-    setBridge(loadBridge());
-    setHydrated(true);
-  }, []);
+  const hydrated = useSyncExternalStore(
+    () => () => undefined,
+    () => true,
+    () => false,
+  );
 
   const skillList = useMemo(() => {
     if (!bridge) return [];

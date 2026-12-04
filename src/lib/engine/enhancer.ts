@@ -121,9 +121,28 @@ export function detectIndustry(raw: string): {
 
 /* ---------------- subject + name extraction ---------------- */
 
+function stripTrailingBrandClause(text: string): string {
+  return text
+    .replace(/\s+(?:called|named)\s+[A-Za-z][A-Za-z0-9&'.-]{0,24}\s*$/i, "")
+    .replace(/\s+["“'][^"”']+["”']\s*$/i, "")
+    .trim();
+}
+
 function extractSubject(raw: string, industryLabel: string): string {
-  const m = raw.match(/(?:for|about|of)\s+(?:a|an|the|my)?\s*([a-z0-9][a-z0-9\s&'’-]{1,48}?)(?:[.,;!?]|$)/i);
-  if (m && m[1]) return m[1].trim();
+  const m = raw.match(
+    /(?:for|about|of)\s+(?:a|an|the|my)?\s*([a-z0-9][a-z0-9\s&'’-]{1,64}?)(?:[.,;!?]|$)/i,
+  );
+  if (m?.[1]) {
+    const cleaned = stripTrailingBrandClause(m[1]);
+    if (cleaned.length >= 2) return cleaned;
+  }
+  const fallback = raw
+    .replace(/^(make|build|create|design|forge)\s+(me\s+)?(a|an|the)?\s*/i, "")
+    .replace(/\b(website|site|web\s*app|landing\s*page|app)\b/gi, "")
+    .replace(/\s+(?:called|named)\s+[A-Za-z][A-Za-z0-9&'.-]{0,24}/i, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (fallback.length >= 2 && fallback.length <= 64) return fallback;
   return industryLabel.toLowerCase();
 }
 
@@ -133,6 +152,62 @@ function extractBrandName(raw: string): string | null {
   const called = raw.match(/(?:called|named)\s+([A-Za-z][A-Za-z0-9&'.-]{1,24})/i);
   if (called) return called[1].toUpperCase();
   return null;
+}
+
+/** Pull concrete constraints from the brief so the mega prompt is not purely industry-generic. */
+function extractBriefConstraints(raw: string): string[] {
+  const constraints: string[] = [];
+  const count = raw.match(
+    /\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+([a-z][a-z-]{2,24})\b/i,
+  );
+  if (count) constraints.push(`Honor the stated quantity: ${count[1]} ${count[2]}.`);
+
+  const location = raw.match(
+    /\b(?:in|near|around|based in)\s+([A-Za-z][A-Za-z0-9\s.'-]{1,40})(?=[,.]|\s+called|\s+named|$)/,
+  );
+  if (location?.[1]) {
+    const place = location[1].trim().replace(/\s+/g, " ");
+    if (place.length >= 2 && place.length <= 48) {
+      constraints.push(`Ground copy, SEO, and locale cues in ${place}.`);
+    }
+  }
+
+  const features = raw.match(
+    /\b(with|featuring|including)\s+([a-z0-9][a-z0-9\s,&'/-]{3,60})/i,
+  );
+  if (features?.[2]) {
+    constraints.push(`Must surface: ${features[2].trim().replace(/\s+/g, " ")}.`);
+  }
+
+  if (/\b(booking|book|reservation|schedule)\b/i.test(raw)) {
+    constraints.push("Primary conversion path is booking / scheduling — make availability obvious above the fold.");
+  }
+  if (/\b(shop|store|ecommerce|e-commerce|checkout)\b/i.test(raw)) {
+    constraints.push("Commerce path must support browse → product → cart → checkout without dead ends.");
+  }
+  if (/\b(dashboard|saas|b2b|subscription)\b/i.test(raw)) {
+    constraints.push("Include a credible product surface (dashboard or demo) — not only a marketing shell.");
+  }
+
+  return [...new Set(constraints)].slice(0, 5);
+}
+
+function personalizeLines(lines: string[], brandName: string, subject: string): string[] {
+  return lines.map((line, index) => {
+    let next = line
+      .replace(/\b\{NAME\}\b/g, brandName)
+      .replace(/\bYourBrand\b/gi, brandName);
+    if (index === 0 && !next.toLowerCase().includes(brandName.toLowerCase())) {
+      // Light touch: only bias the first headline toward the forged brand when absent.
+      if (/^(the|a|an)\s/i.test(next)) {
+        next = next.replace(/^(the|a|an)\s+/i, `${brandName} — `);
+      }
+    }
+    if (subject.length > 3 && index === 1 && !next.toLowerCase().includes(subject.toLowerCase().slice(0, 12))) {
+      next = `${next.replace(/\.$/, "")} — built for ${subject}.`;
+    }
+    return next;
+  });
 }
 
 const MOTIFS: Record<string, string> = {
@@ -194,6 +269,7 @@ export function enhancePrompt(rawPrompt: string): EnhancedSpec {
   const { industry, confidence } = detectIndustry(raw);
   const seed = hashSeed(raw.toLowerCase());
   const subject = extractSubject(raw, industry.label);
+  const briefConstraints = extractBriefConstraints(raw);
 
   const brandName = extractBrandName(raw) ?? pick(industry.brands, seed);
   const slogan = pick(industry.slogans, seed, 1);
@@ -201,7 +277,11 @@ export function enhancePrompt(rawPrompt: string): EnhancedSpec {
   const fonts: FontOption = pick(industry.fonts, seed, 3);
   const heroConcept = pick(industry.heroConcepts, seed, 4);
   const tone = industry.tones;
-  const mission = industry.mission.replace("{NAME}", brandName);
+  const missionBase = industry.mission.replace("{NAME}", brandName);
+  const mission =
+    briefConstraints.length > 0
+      ? `${missionBase} Brief locks: ${briefConstraints.join(" ")}`
+      : missionBase;
   const isLight = palette.colors[0].note.includes("light");
 
   const logo = `Wordmark: "${brandName}" set in ${fonts.display.split(" ")[0]} uppercase, letter-spacing +0.08em. Glyph: a ${MOTIFS[industry.id]} — one shape, two colors max, legible from 16px favicon to 6m wall. Never place on busy photography without a scrim; clear space = x-height of the wordmark on all sides.`;
@@ -232,10 +312,17 @@ export function enhancePrompt(rawPrompt: string): EnhancedSpec {
 
   const copy = {
     voice: tone.map((t) => `${t}`),
-    headlines: industry.headlines,
+    headlines: personalizeLines(industry.headlines, brandName, subject),
     ctas: industry.ctas,
-    microcopy: industry.microcopy,
+    microcopy: industry.microcopy.map((line) => line.replace(/\b\{NAME\}\b/g, brandName)),
   };
+
+  const pages = industry.pages.map((page) => ({
+    ...page,
+    purpose: page.purpose.includes(brandName)
+      ? page.purpose
+      : `${page.purpose} (${brandName} / ${subject})`,
+  }));
 
   const baseInteractions = [
     "All interactive elements: 200ms ease-out transitions; hover states must be visible within one frame of intent (no 500ms mysteries).",
@@ -302,7 +389,7 @@ export function enhancePrompt(rawPrompt: string): EnhancedSpec {
     },
     designSystem,
     layoutSpec,
-    pages: industry.pages,
+    pages,
     components: industry.components,
     copy,
     interactions,
@@ -310,10 +397,16 @@ export function enhancePrompt(rawPrompt: string): EnhancedSpec {
     seo,
     backend,
     megaPrompt: "",
-    stats: { words: 0, chars: 0, sections: 12, pages: industry.pages.length, components: industry.components.length },
+    stats: {
+      words: 0,
+      chars: 0,
+      sections: 12,
+      pages: pages.length,
+      components: industry.components.length,
+    },
   };
 
-  spec.megaPrompt = buildMegaPrompt(spec);
+  spec.megaPrompt = buildMegaPrompt(spec, briefConstraints);
   spec.stats.words = spec.megaPrompt.split(/\s+/).filter(Boolean).length;
   spec.stats.chars = spec.megaPrompt.length;
   return spec;
@@ -321,7 +414,7 @@ export function enhancePrompt(rawPrompt: string): EnhancedSpec {
 
 /* ---------------- mega prompt compiler ---------------- */
 
-function buildMegaPrompt(s: EnhancedSpec): string {
+function buildMegaPrompt(s: EnhancedSpec, briefConstraints: string[] = []): string {
   const L: string[] = [];
   const push = (...lines: string[]) => L.push(...lines);
   const rule = () => L.push("─".repeat(64));
@@ -331,15 +424,27 @@ function buildMegaPrompt(s: EnhancedSpec): string {
     `  MEGA PROMPT — ${s.brand.name}`,
     `  ${s.title}`,
     `  Forged by PromptForge from the brief: "${s.rawPrompt}"`,
+    "  Deterministic template engine · no LLM was called to produce this file",
     "════════════════════════════════════════════════════════════════",
+    "",
+    "## Agent handoff",
+    "",
+    "Paste this entire document into Claude Code, Cursor Agent, or a similar coding agent.",
+    "Execute in order: stack (§8) → tokens (§2) → components (§5) → pages (§4) → backend (§10).",
+    "Do not rename the brand, swap the palette, or invent extra marketing pages outside §4.",
+    "Stop when §11 Definition of Done is satisfied.",
     "",
     "## 0 · MISSION BRIEF",
     "",
-    `Build a production-ready, award-caliber ${s.industry.toLowerCase()} web experience for "${s.subject}".`,
-    `Working brand: ${s.brand.name}. North star: a site that could plausibly win an Awwwards Site of the Day while converting its primary action on the first viewport.`,
+    `Build a production-ready ${s.industry.toLowerCase()} web experience for "${s.subject}".`,
+    `Working brand: ${s.brand.name}. North star: distinctive craft plus a clear primary conversion on the first viewport — not a generic template look.`,
     `Mission: ${s.brand.mission}`,
-    "",
   );
+  if (briefConstraints.length > 0) {
+    push("", "Brief-derived constraints (non-negotiable):");
+    for (const c of briefConstraints) push(`- ${c}`);
+  }
+  push("");
   rule();
 
   push("", "## 1 · BRAND IDENTITY", "");
