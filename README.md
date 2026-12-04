@@ -20,6 +20,18 @@ Deterministic, template-based specs for AI coding agents — no LLM calls inside
 
 ---
 
+### Showcase & playground
+
+The deployed app is the product proof — not a brochure:
+
+- **`/`** — WebGL hero (custom GLSL, scroll camera), typed brief→prompt demo, magnetic CTAs, route transitions, with reduced-motion and no-WebGL fallbacks ([performance budget](docs/performance-budget.md))
+- **`/showcase`** — real engine outputs for **standard**, **mega**, and **award** tiers (copy + download)
+- **`/playground`** — zero-setup forge (in-memory store, **no API keys**, **no required env vars**). Share links encode the brief in the query string (`?q=` / `?tier=award`)
+
+Deploy on Vercel with zero environment variables. Optional `DATABASE_URL` only enables a durable library.
+
+---
+
 <p align="center">
   <img src="docs/assets/demo.gif" alt="PromptForge: one-line brief becomes a full build spec" width="900">
 </p>
@@ -27,9 +39,9 @@ Deterministic, template-based specs for AI coding agents — no LLM calls inside
 <p align="center"><em>Type a one-line brief → watch the forge compile a full website build spec</em></p>
 
 <p align="center">
-  <img src="docs/assets/screenshots/home-hero.png" alt="PromptForge home" width="440">
+  <img src="docs/assets/screenshots/home-hero.png" alt="PromptForge home WebGL hero" width="440">
   &nbsp;
-  <img src="docs/assets/screenshots/spec-renderer.png" alt="Generated KINETIK fitness build spec" width="440">
+  <img src="docs/assets/screenshots/showcase.png" alt="PromptForge showcase of real forged prompts" width="440">
 </p>
 
 ---
@@ -46,7 +58,8 @@ Paste the mega prompt into your coding agent — or export `CLAUDE.md` / `AGENTS
 
 - **CLI** — `npm run forge -- "a gym website"` prints or writes a mega prompt; `--format claude|agents|cursor` for agent-native files
 - **Award tier** — `--tier award` (or UI toggle) emits a director-style immersive WebGL contract; `forge award` writes a full agent workspace
-- **Zero-config try-it** — `npm run dev` works without PostgreSQL (in-memory store). Set `DATABASE_URL` only when you want a durable library
+- **Zero-config try-it** — `npm run dev` and Vercel deploy work without PostgreSQL or API keys (in-memory store). Set `DATABASE_URL` only when you want a durable library
+- **Showcase + playground** — `/showcase` shows real forged prompts; `/playground` is shareable via query-string briefs
 - **One-line → 12-section build spec** — mission, brand, design tokens, layout law, page blueprints, components, copy, motion, stack, SEO/a11y, backend, and definition of done
 - **18 industry profiles** (+ generic fallback) — fitness, coffee, restaurant, SaaS, ecommerce, agency, portfolio, real estate, health, education, fintech, travel, beauty, events, AI product, music, nonprofit, legal
 - **Deterministic engine** — keyword scoring + templates; no OpenAI/Anthropic/etc. keys required
@@ -72,7 +85,7 @@ npm run forge -- award "a gym website" -o ./workspaces/gym
 npm run dev
 ```
 
-Open [http://localhost:3000/forge](http://localhost:3000/forge) and try the same brief in the UI (Standard / Award toggle).
+Open [http://localhost:3000/playground](http://localhost:3000/playground) (or `/forge`) and try the same brief in the UI (Standard / Award toggle). Share with `?q=your+brief`.
 
 ```bash
 curl http://localhost:3000/api/health

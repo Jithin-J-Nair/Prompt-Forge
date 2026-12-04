@@ -73,7 +73,7 @@ export const SKILL_DEPTH: Record<string, DepthPatch> = {
       ),
       framework(
         "Reference digestion",
-        "Brief cites studios or sites (e.g. Active Theory).",
+        "Brief cites studios or sites as posture references.",
         [
           "Name the reference as a hypothesis, not a requirement to copy.",
           "Break it into transferable principles: scroll theater, shader accents, sound, pacing.",
@@ -120,8 +120,8 @@ export const SKILL_DEPTH: Record<string, DepthPatch> = {
     ],
     examples: [
       {
-        title: "Active Theory–class brief",
-        input: "Awwwards site like activetheory.net",
+        title: "Award-level immersive brief",
+        input: "Awwwards site with award-level immersive craft",
         expectedOutput:
           "Concept: immersive scroll theater with WebGL chapters. Rules: full-bleed scenes, shader accents, no card hero, 60fps budget, branded type. Forbidden: template SaaS layout.",
       },

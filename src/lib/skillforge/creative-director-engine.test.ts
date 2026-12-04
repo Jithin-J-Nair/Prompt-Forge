@@ -10,7 +10,7 @@ const FIXTURES = {
   immersive3d: {
     categoryKey: "threejs-experience" as const,
     brief:
-      "Immersive WebGL climate observatory for scientists — living data ocean with R3F chapters like activetheory.net",
+      "Immersive WebGL climate observatory for scientists — living data ocean with R3F chapters with award-level immersive craft",
   },
   saas: {
     categoryKey: "saas" as const,
@@ -133,11 +133,11 @@ test("COOK + BODY include critique loop, selected concept, and coherence", () =>
   assert.match(body, /Category-adaptive gates|critical fails/i);
 });
 
-test("SaaS BODY critique loop present without Active Theory bar", () => {
+test("SaaS BODY critique loop present without award-level craft bar", () => {
   const preview = composeProjectPreview(FIXTURES.saas);
   const body = buildOrchestratorPrompt(preview);
   assert.match(body, /Browser critique loop/);
   assert.match(body, /job-first|Usability/i);
-  assert.doesNotMatch(body, /Active Theory/);
+  assert.doesNotMatch(body, /award-level craft/);
   assert.match(body, /Pass N\/3/);
 });

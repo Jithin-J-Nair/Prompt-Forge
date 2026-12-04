@@ -74,7 +74,7 @@ test("tier-7 reviewer skills are published", () => {
 test("awwwards short brief yields immersive skills, dense craft artifacts, visitor flows", () => {
   const preview = composeProjectPreview({
     categoryKey: "awwwards-website",
-    brief: "Awwwards site like activetheory.net",
+    brief: "Awwwards site with award-level immersive craft",
   });
 
   assert.equal(preview.accepted, true);

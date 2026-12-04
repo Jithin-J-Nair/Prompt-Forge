@@ -3,9 +3,14 @@ import { Nav, Footer, Atmosphere } from "@/components/chrome";
 import { HomeView } from "@/components/home-view";
 
 export const metadata: Metadata = {
-  title: "PromptForge — AI expertise OS powered by SkillForge",
+  title: "PromptForge — one lazy sentence in, a twelve-section build spec out",
   description:
-    "Turn one project idea into a reviewed skill graph, Project DNA, eleven blueprints, and an agent handoff pack. Elite specialist thinking for AI agents and human teams.",
+    "Deterministic website build specs for AI coding agents. WebGL showcase, zero-setup playground, no API keys required.",
+  openGraph: {
+    title: "PromptForge",
+    description:
+      "One lazy sentence in. A twelve-section website build spec out — deterministic, no LLM inside the forge.",
+  },
 };
 
 export default function HomePage() {

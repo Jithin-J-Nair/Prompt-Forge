@@ -11,13 +11,13 @@ import {
 test("immersive BODY prompt links COOK skills and Awwwards bar", () => {
   const preview = composeProjectPreview({
     categoryKey: "awwwards-website",
-    brief: "Awwwards site like activetheory.net",
+    brief: "Awwwards site with award-level immersive craft",
   });
   const body = buildOrchestratorPrompt(preview);
   assert.match(body, /PROMPTFORGE BODY|BODY PROMPT|orchestrator/i);
   assert.match(body, /COOK\.md/);
   assert.match(body, /Phase 0/i);
-  assert.match(body, /Awwwards|Active Theory/i);
+  assert.match(body, /Awwwards|award-level craft/i);
   assert.match(body, /EXPERIENCE_DNA/);
   assert.match(body, /Browser critique loop/);
   assert.match(body, /Selected concept/);
@@ -35,7 +35,7 @@ test("category BODY prompt stays non-immersive for AI product", () => {
   const body = buildOrchestratorPrompt(preview);
   assert.match(body, /COOK\.md/);
   assert.match(body, /category-best/i);
-  assert.doesNotMatch(body, /Active Theory/);
+  assert.doesNotMatch(body, /award-level craft/);
 });
 
 test("bridge payload is typed and round-trips the guard", () => {

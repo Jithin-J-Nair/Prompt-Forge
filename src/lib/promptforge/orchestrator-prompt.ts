@@ -84,7 +84,7 @@ export function buildOrchestratorPrompt(preview: CompositionPreview): string {
 
   const excellenceBar = immersive
     ? [
-        "Target bar: **Awwwards Site of the Year / Active Theory–class immersive craft** — not a SaaS marketing template.",
+        "Target bar: **Awwwards Site of the Year / award-level immersive craft** — not a SaaS marketing template.",
         "First viewport must read as one composition (brand + one headline + one support line + one CTA group + one dominant visual plane).",
         "Motion is authored (buttons, media reveals, scroll theater). WebGL/R3F only where COOK scene inventory requires it.",
         "Reject AI-default looks: purple gradients, cream-serif terracotta, card-grid heroes, emoji clusters, glow soup.",

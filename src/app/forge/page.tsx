@@ -18,7 +18,7 @@ export default function ForgePage() {
       <main className="relative z-10 mx-auto max-w-[1200px] px-5 pt-16 pb-24 md:px-8 md:pt-20">
         <ForgePageIntro />
         <Suspense fallback={<div className="skeleton h-[420px] rounded-box" />}>
-          <ForgeConsole />
+          <ForgeConsole shareBasePath="/forge" />
         </Suspense>
       </main>
       <Footer />

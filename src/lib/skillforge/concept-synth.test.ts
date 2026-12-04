@@ -8,7 +8,7 @@ import { buildOrchestratorPrompt } from "../promptforge/orchestrator-prompt.ts";
 test("two immersive briefs produce different concept fingerprints and pillars", () => {
   const climate = synthesizeConcept({
     categoryKey: "awwwards-website",
-    brief: "Awwards site for a climate lab — living data ocean like activetheory.net",
+    brief: "Awwards site for a climate lab — living data ocean with award-level immersive craft",
   });
   const festival = synthesizeConcept({
     categoryKey: "awwwards-website",
@@ -26,7 +26,7 @@ test("two immersive briefs produce different concept fingerprints and pillars", 
 test("composed immersive package embeds token sheet, beat grid, scene cameras, fingerprint", () => {
   const preview = composeProjectPreview({
     categoryKey: "awwwards-website",
-    brief: "Awwwards site for a climate lab — living data ocean like activetheory.net",
+    brief: "Awwwards site for a climate lab — living data ocean with award-level immersive craft",
   });
   assert.equal(preview.accepted, true);
   const creative = preview.artifactPreviews.find((a) => a.logicalKey === "CREATIVE_DIRECTION.md")!.content;
@@ -56,7 +56,7 @@ test("composed immersive package embeds token sheet, beat grid, scene cameras, f
 test("COOK includes full immersive skill depth and ARCHITECTURE excerpt", () => {
   const preview = composeProjectPreview({
     categoryKey: "awwwards-website",
-    brief: "Awwwards site like activetheory.net",
+    brief: "Awwwards site with award-level immersive craft",
   });
   const cook = buildCookPrompt(preview);
   assert.match(cook, /Decision frameworks/);
@@ -70,7 +70,7 @@ test("COOK includes full immersive skill depth and ARCHITECTURE excerpt", () => 
 test("BODY prompt hard-gates Phase 0 and Phase 3 for immersive", () => {
   const preview = composeProjectPreview({
     categoryKey: "awwwards-website",
-    brief: "Awwwards site like activetheory.net",
+    brief: "Awwwards site with award-level immersive craft",
   });
   const body = buildOrchestratorPrompt(preview);
   assert.match(body, /HARD GATE/);
@@ -101,7 +101,7 @@ test("different briefs produce different winners and project-specific directions
   const climate = exploreAndSelectConcept({
     categoryKey: "threejs-experience",
     brief:
-      "Immersive WebGL climate observatory for scientists — living data ocean with R3F chapters like activetheory.net",
+      "Immersive WebGL climate observatory for scientists — living data ocean with R3F chapters with award-level immersive craft",
   });
   const perfume = exploreAndSelectConcept({
     categoryKey: "awwwards-website",
@@ -150,7 +150,7 @@ test("concept scores are computed from brief context, not preset constants", () 
   const climate = exploreAndSelectConcept({
     categoryKey: "threejs-experience",
     brief:
-      "Immersive WebGL climate observatory for scientists — living data ocean with R3F chapters like activetheory.net",
+      "Immersive WebGL climate observatory for scientists — living data ocean with R3F chapters with award-level immersive craft",
   });
   const editorial = exploreAndSelectConcept({
     categoryKey: "awwwards-website",
@@ -184,7 +184,7 @@ test("reject-weak: hard-rejects generic/spectacle foils so they cannot win", () 
   const climate = exploreAndSelectConcept({
     categoryKey: "threejs-experience",
     brief:
-      "Immersive WebGL climate observatory for scientists — living data ocean with R3F chapters like activetheory.net",
+      "Immersive WebGL climate observatory for scientists — living data ocean with R3F chapters with award-level immersive craft",
   });
   const ops = exploreAndSelectConcept({
     categoryKey: "saas",
@@ -239,7 +239,7 @@ test("evidence-based winner: cites brief evidence and an explicit tradeoff", () 
   const climate = exploreAndSelectConcept({
     categoryKey: "threejs-experience",
     brief:
-      "Immersive WebGL climate observatory for scientists — living data ocean with R3F chapters like activetheory.net",
+      "Immersive WebGL climate observatory for scientists — living data ocean with R3F chapters with award-level immersive craft",
   });
   const editorial = exploreAndSelectConcept({
     categoryKey: "awwwards-website",
@@ -254,7 +254,7 @@ test("evidence-based winner: cites brief evidence and an explicit tradeoff", () 
 
   assert.ok(climate.evidence.length >= 2);
   assert.ok(
-    climate.evidence.some((e) => /climate|ocean|data|WebGL|R3F|activetheory|scientists|immersive/i.test(e)),
+    climate.evidence.some((e) => /climate|ocean|data|WebGL|R3F|scientists|immersive|award-level/i.test(e)),
     `climate evidence should cite brief: ${climate.evidence.join(" | ")}`,
   );
   assert.match(climate.tradeoff, /Tradeoff/i);
@@ -274,7 +274,7 @@ test("evidence-based winner: cites brief evidence and an explicit tradeoff", () 
   const preview = composeProjectPreview({
     categoryKey: "threejs-experience",
     brief:
-      "Immersive WebGL climate observatory for scientists — living data ocean with R3F chapters like activetheory.net",
+      "Immersive WebGL climate observatory for scientists — living data ocean with R3F chapters with award-level immersive craft",
   });
   const cook = buildCookPrompt(preview);
   assert.match(cook, /Evidence:/);
