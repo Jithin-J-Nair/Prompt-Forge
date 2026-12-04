@@ -121,7 +121,11 @@ Clone https://github.com/Jithin-J-Nair/Prompt-Forge
 npm install
 npm run forge -- "make a website for a gym"
 npm run forge -- "…" --format claude -o CLAUDE.md
-npm run dev   # open /forge — in-memory store by default
+npm run forge -- "immersive portfolio for a creative studio" --tier award
+npm run forge -- award "a gym website" -o ./workspaces/gym
+npm run dev   # open /forge — Standard / Award toggle; in-memory store by default
 ```
+
+Award tier (`--tier award`) adds art direction, WebGL storyboard, shader recipes, Phase 0 skill bootstrap, and a Wow Audit loop. Prefer the app/CLI for award output rather than freehanding those sections in chat.
 
 Set `DATABASE_URL` and run `npx drizzle-kit push` only if you want a durable library across restarts.
