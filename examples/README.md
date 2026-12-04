@@ -21,3 +21,11 @@ Agent-wrapped variants of the gym brief live in [`exports/`](./exports/):
 - Cursor `.mdc` rule shape
 
 Paste a mega prompt into Claude Code / Cursor, or copy an export into the matching project file.
+
+## Award tier
+
+Immersive WebGL director specs (art direction, storyboard, shaders, Wow Audit) live in [`award/`](./award/):
+
+```bash
+npm run forge -- "immersive portfolio for a creative studio" --tier award -o examples/award/creative-studio.md
+```
