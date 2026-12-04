@@ -3,13 +3,13 @@
  * PromptForge CLI — forge a deterministic mega prompt without the web UI or a database.
  *
  * Usage:
- *   npm run forge -- "make a website for a gym"
- *   npm run forge -- "booking site for nine off-grid cabins" -o cabin-spec.md
- *   npm run forge -- "immersive portfolio for a creative studio" --tier award -o award.md
+ *   npx prompt-forge "make a website for a gym"
+ *   npx prompt-forge score AGENTS.md
+ *   npx prompt-forge mcp
  *   npm run forge -- award "sci-fi headphone launch" -o ./workspaces/headphone
  */
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { forgeAward, isAwardTier, writeAwardWorkspace } from "../lib/award";
 import { enhancePrompt } from "../lib/engine/enhancer";
@@ -19,6 +19,10 @@ import {
   renderExport,
   type ExportFormat,
 } from "../lib/export/formats";
+import {
+  formatPromptScoreReport,
+  scorePrompt,
+} from "../lib/score/prompt-score";
 
 type CliOptions = {
   command: "forge" | "award";
@@ -34,9 +38,11 @@ function printHelp(): void {
   process.stdout.write(`PromptForge — one-line brief → agent build spec (deterministic, no LLM)
 
 Usage:
+  npx prompt-forge "<brief>" [options]
+  npx prompt-forge award "<brief>" [-o <workspace-dir>]
+  npx prompt-forge score <file.md> [--json]
+  npx prompt-forge mcp
   npm run forge -- "<brief>" [options]
-  npm run forge -- award "<brief>" [-o <workspace-dir>]
-  npx tsx src/cli/promptforge.ts "<brief>" [options]
 
 Options:
   -o, --out <path>       Write to a file (or workspace dir for \`award\`)
@@ -45,18 +51,20 @@ Options:
   --json                 Print machine-readable JSON
   -h, --help             Show this help
 
+Subcommands:
+  score <file>           Lint a prompt file with the local quality scorer (0–100)
+  mcp                    Start the MCP server on stdio (forge_prompt, list_industries, score_prompt)
+
 Award tier:
   Produces a director-style immersive WebGL build contract: creative concept,
   storyboard/camera moves, shader recipes, transitions, sound, perf tiers,
   Phase 0 skill bootstrap, and a mandatory Wow Audit loop.
 
-  npm run forge -- "immersive portfolio for a creative studio" --tier award
-  npm run forge -- award "product launch site for a sci-fi headphone" -o ./out/headphone
-
 Examples:
-  npm run forge -- "make a website for a gym"
-  npm run forge -- "clinic landing page" --format agents -o AGENTS.md
-  npm run forge -- "AI notes app called Quill" --format cursor -o .cursor/rules/quill.mdc
+  npx prompt-forge "make a website for a gym"
+  npx prompt-forge "clinic landing page" --format agents -o AGENTS.md
+  npx prompt-forge score CLAUDE.md
+  npx prompt-forge mcp
 `);
 }
 
@@ -141,10 +149,47 @@ function parseArgs(argv: string[]): CliOptions {
   return opts;
 }
 
-function main(): void {
+async function runScore(argv: string[]): Promise<void> {
+  const json = argv.includes("--json");
+  const file = argv.find((a) => !a.startsWith("-"));
+  if (!file) {
+    process.stderr.write("Usage: prompt-forge score <file.md> [--json]\n");
+    process.exitCode = 1;
+    return;
+  }
+  const path = resolve(file);
+  let body: string;
+  try {
+    body = readFileSync(path, "utf8");
+  } catch {
+    process.stderr.write(`Could not read ${path}\n`);
+    process.exitCode = 1;
+    return;
+  }
+  const result = scorePrompt(body);
+  if (json) {
+    process.stdout.write(`${JSON.stringify({ file: path, ...result }, null, 2)}\n`);
+  } else {
+    const report = formatPromptScoreReport(result, `Prompt quality score — ${file}`);
+    process.stdout.write(report.endsWith("\n") ? report : `${report}\n`);
+  }
+}
+
+async function main(): Promise<void> {
+  const argv = process.argv.slice(2);
+  if (argv[0] === "mcp") {
+    const { startMcpServer } = await import("../mcp/server");
+    await startMcpServer();
+    return;
+  }
+  if (argv[0] === "score") {
+    await runScore(argv.slice(1));
+    return;
+  }
+
   let opts: CliOptions;
   try {
-    opts = parseArgs(process.argv.slice(2));
+    opts = parseArgs(argv);
   } catch (err) {
     process.stderr.write(`${err instanceof Error ? err.message : String(err)}\n`);
     process.exitCode = 1;
@@ -283,4 +328,7 @@ function main(): void {
   }
 }
 
-main();
+main().catch((err) => {
+  process.stderr.write(`${err instanceof Error ? err.message : String(err)}\n`);
+  process.exit(1);
+});

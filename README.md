@@ -11,10 +11,9 @@ Deterministic, template-based specs for AI coding agents — no LLM calls inside
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-optional-4169E1?logo=postgresql&logoColor=white)](https://orm.drizzle.team/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![CI](https://github.com/Jithin-J-Nair/Prompt-Forge/actions/workflows/ci.yml/badge.svg)](https://github.com/Jithin-J-Nair/Prompt-Forge/actions/workflows/ci.yml)
-
-**Live demo:** <!-- DEMO_URL --> _(not deployed yet — CLI and local UI work with zero config)_
-
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/Jithin-J-Nair/Prompt-Forge&envDescription=Optional%20DATABASE_URL%20for%20durable%20library%20storage&project-name=promptforge&repository-name=Prompt-Forge)
+
+**Live demo:** [prompt-forge-eta-six.vercel.app](https://prompt-forge-eta-six.vercel.app) — `/`, `/showcase`, `/playground`, `/forge`, `/score`
 
 </div>
 
@@ -56,8 +55,10 @@ Paste the mega prompt into your coding agent — or export `CLAUDE.md` / `AGENTS
 
 ## Features
 
-- **CLI** — `npm run forge -- "a gym website"` prints or writes a mega prompt; `--format claude|agents|cursor` for agent-native files
-- **Award tier** — `--tier award` (or UI toggle) emits a director-style immersive WebGL contract; `forge award` writes a full agent workspace
+- **npx CLI** — `npx prompt-forge "a gym website"` (also `promptforge`); `--format claude|agents|cursor`
+- **MCP server** — `npx prompt-forge mcp` with `forge_prompt`, `list_industries`, `score_prompt` ([docs/mcp.md](docs/mcp.md))
+- **Prompt score** — local 0–100 linter via `/score`, `prompt-forge score file.md`, and MCP
+- **Award tier** — `--tier award` (or UI toggle) emits a director-style immersive WebGL contract; `award` writes a full agent workspace
 - **Zero-config try-it** — `npm run dev` and Vercel deploy work without PostgreSQL or API keys (in-memory store). Set `DATABASE_URL` only when you want a durable library
 - **Showcase + playground** — `/showcase` shows real forged prompts; `/playground` is shareable via query-string briefs
 - **One-line → 12-section build spec** — mission, brand, design tokens, layout law, page blueprints, components, copy, motion, stack, SEO/a11y, backend, and definition of done
@@ -68,12 +69,19 @@ Paste the mega prompt into your coding agent — or export `CLAUDE.md` / `AGENTS
 - **Definition of done with Lighthouse targets** — Performance ≥ 90, Accessibility = 100, SEO = 100 (mobile)
 - **Saved spec library** — memory store by default; Postgres when `DATABASE_URL` is set
 - **Agent skill** — install `skills/promptforge` so Claude Code / Cursor can emit the same style of spec offline
+- **Consumer GitHub Action** — [`.github/actions/prompt-lint`](docs/prompt-lint-action.md) (not enabled on this repo’s CI)
 
 ## Quick start (no database)
 
 Verified on Node 22. PostgreSQL is **optional**.
 
 ```bash
+# once published to npm:
+npx prompt-forge "make a website for a gym"
+npx prompt-forge score AGENTS.md
+npx prompt-forge mcp
+
+# from a clone:
 git clone https://github.com/Jithin-J-Nair/Prompt-Forge.git
 cd Prompt-Forge
 npm install
@@ -82,10 +90,11 @@ npm run forge -- "make a website for a gym" -o gym-spec.md
 npm run forge -- "make a website for a gym" --format claude -o CLAUDE.md
 npm run forge -- "immersive portfolio for a creative studio" --tier award -o award-spec.md
 npm run forge -- award "a gym website" -o ./workspaces/gym
+npm run forge -- score examples/fitness-gym.md
 npm run dev
 ```
 
-Open [http://localhost:3000/playground](http://localhost:3000/playground) (or `/forge`) and try the same brief in the UI (Standard / Award toggle). Share with `?q=your+brief`.
+Open [http://localhost:3000/playground](http://localhost:3000/playground) (or `/forge`) and try the same brief in the UI (Standard / Award toggle). Share with `?q=your+brief`. Score any prompt at [http://localhost:3000/score](http://localhost:3000/score).
 
 ```bash
 curl http://localhost:3000/api/health
@@ -202,17 +211,35 @@ Browse checked-in specs under [`examples/`](examples/) — gym, cabin booking, S
 | --- | --- |
 | `/` | Landing |
 | `/forge` | Twelve-section website build-spec forge |
+| `/score` | Local prompt quality linter (0–100) |
 | `/library` | Saved specifications |
 | `/spec/[id]` | Spec page (memory or Postgres) |
 | `POST /api/enhance` | Generate + persist a spec |
 
+### MCP (Cursor / Claude)
+
+```json
+{
+  "mcpServers": {
+    "prompt-forge": {
+      "command": "npx",
+      "args": ["-y", "prompt-forge", "mcp"]
+    }
+  }
+}
+```
+
+Full snippets for Cursor, Claude Code, and Claude Desktop: [docs/mcp.md](docs/mcp.md). Publishing steps (when ready): [docs/publishing.md](docs/publishing.md).
+
 ## Roadmap
 
-- Hosted demo URL + light rate limiting
-- More industry profiles (see [good first issues](docs/good-first-issues.md))
-- Grow the award technique / concept banks without requiring an LLM
-- Optional BYO-API-key LLM polish for copy only (deterministic mode stays default)
-- Clearer naming for SkillForge compose vs website forge
+See [ROADMAP.md](ROADMAP.md). Short version: ship npm `1.0.0`, deploy the demo, grow industry profiles and the award technique bank — without requiring an LLM inside the forge.
+
+## Star history
+
+If this forge saves you a prompt-engineering afternoon, a star helps other builders find it.
+
+[![Star History Chart](https://api.star-history.com/svg?repos=Jithin-J-Nair/Prompt-Forge&type=Date)](https://star-history.com/#Jithin-J-Nair/Prompt-Forge&Date)
 
 ## Contributing
 
@@ -222,7 +249,7 @@ Contributions welcome — especially new industry profiles and docs polish.
 2. Open an issue or grab one from [docs/good-first-issues.md](docs/good-first-issues.md)
 3. Fork → branch → PR
 
-See the December 2026 adoption audit: [docs/audit-2026-12.md](docs/audit-2026-12.md).
+See the December 2026 adoption audit: [docs/audit-2026-12.md](docs/audit-2026-12.md). Changelog: [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 

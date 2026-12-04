@@ -35,7 +35,7 @@ const notoJp = Noto_Sans_JP({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://promptforge.app"),
+  metadataBase: new URL("https://prompt-forge-eta-six.vercel.app"),
   title: {
     default: "PromptForge — Expertise operating system",
     template: "%s · PromptForge",
