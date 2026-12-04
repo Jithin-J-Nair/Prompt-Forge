@@ -1,0 +1,54 @@
+name: New industry profile
+description: Propose a new industry profile for the deterministic forge
+title: "[industry] "
+labels: ["good first issue", "industry-profile"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        New profiles live in `src/lib/engine/industries.ts`. Read CONTRIBUTING.md before starting.
+  - type: input
+    id: industry_name
+    attributes:
+      label: Industry name
+      description: Human label (e.g. Bookstore & Publishing)
+      placeholder: Bookstore & Publishing
+    validations:
+      required: true
+  - type: input
+    id: industry_id
+    attributes:
+      label: Suggested id
+      description: Lowercase slug used in code
+      placeholder: bookstore
+    validations:
+      required: true
+  - type: textarea
+    id: keywords
+    attributes:
+      label: Keywords / aliases
+      description: Words that should score this industry in detectIndustry
+      placeholder: bookstore, books, publishing, indie press, reading…
+    validations:
+      required: true
+  - type: textarea
+    id: example_brief
+    attributes:
+      label: Example one-line brief
+      placeholder: website for an indie bookstore with events and a reading club
+    validations:
+      required: true
+  - type: textarea
+    id: differentiators
+    attributes:
+      label: What should feel unique?
+      description: Palette direction, page types, components, or copy voice that must not look like a generic SaaS profile.
+    validations:
+      required: true
+  - type: checkboxes
+    id: readiness
+    attributes:
+      label: Contributor readiness
+      options:
+        - label: I have read CONTRIBUTING.md → “How to add a new industry profile”
+        - label: I can open a PR (optional)

@@ -1,6 +1,8 @@
 # Skill packages
 
-Published skills live in the runtime catalog (`src/lib/skillforge/catalog*.ts`) and must validate against [`skill.schema.json`](skill.schema.json).
+> **Also in this folder:** [`promptforge/SKILL.md`](promptforge/SKILL.md) is a Claude Code / Cursor **agent skill** (YAML frontmatter + instructions) for drafting PromptForge-style 12-section build specs offline. It is **not** a SkillForge catalog package and does not use `skill.schema.json`.
+
+Published SkillForge skills live in the runtime catalog (`src/lib/skillforge/catalog*.ts`) and must validate against [`skill.schema.json`](skill.schema.json).
 
 Each skill includes all 13 expertise sections:
 
