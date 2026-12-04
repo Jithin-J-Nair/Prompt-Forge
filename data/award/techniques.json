@@ -1,0 +1,227 @@
+{
+  "version": "1.0.0",
+  "description": "Named immersive WebGL technique recipes (scroll camera, GPGPU particles, fluids, SDF, post stacks). Selected deterministically from brief industry/mood signals.",
+  "techniques": [
+    {
+      "id": "gpgpu-particles",
+      "name": "GPGPU particle constellation",
+      "summary": "FBO ping-pong position/velocity textures driving Points with soft additive sprites; morph between ≥4 target shapes.",
+      "moods": ["immersive", "cinematic", "tech", "night", "portfolio", "sci-fi"],
+      "industries": ["agency", "portfolio", "ai", "music", "events", "generic"],
+      "cost": "high",
+      "recipe": {
+        "pipeline": "FBO A/B → velocity integrate → position integrate → Points render (additive, depthWrite false)",
+        "uniforms": ["uTime", "uMorph", "uCurlAmp", "uFluidVel", "uDPR"],
+        "tierCounts": { "high": 262144, "mid": 65536, "low": 16384, "static": 0 },
+        "glslChunks": ["curlNoise", "hash21", "softSprite"]
+      },
+      "references": ["GPU Gems FBO particle patterns", "ping-pong FBO GPGPU tutorials"]
+    },
+    {
+      "id": "curl-noise-flow",
+      "name": "Curl-noise flow field",
+      "summary": "Divergence-free velocity from curl of simplex/value noise; particles and trails follow without clustering.",
+      "moods": ["organic", "fluid", "creative", "immersive", "beauty"],
+      "industries": ["agency", "beauty", "music", "portfolio", "generic"],
+      "cost": "mid",
+      "recipe": {
+        "pipeline": "sample curl(noise(p*scale + t)) → damp into particle velocity",
+        "uniforms": ["uCurlScale", "uCurlAmp", "uTime"],
+        "tierCounts": { "high": 1, "mid": 1, "low": 0.45, "static": 0 },
+        "glslChunks": ["simplex3", "curlNoise"]
+      },
+      "references": ["Bridson curl noise"]
+    },
+    {
+      "id": "sdf-raymarch",
+      "name": "SDF raymarch hero",
+      "summary": "Fullscreen fragment raymarch of a signed-distance world (product silhouette, architecture, abstract monument).",
+      "moods": ["sci-fi", "product", "minimal", "tech", "launch"],
+      "industries": ["ecommerce", "ai", "saas", "generic", "fintech"],
+      "cost": "high",
+      "recipe": {
+        "pipeline": "ray origin/dir from camera → sphere-trace SDF → soft shadow + AO + fresnel rim",
+        "uniforms": ["uCamPos", "uCamMat", "uSoftShadow", "uAO", "uAccent"],
+        "tierCounts": { "high": 96, "mid": 64, "low": 32, "static": 0 },
+        "glslChunks": ["sdCapsule", "opSmoothUnion", "ao", "softShadow"]
+      },
+      "references": ["Inigo Quilez SDF primitives"]
+    },
+    {
+      "id": "displacement-transition",
+      "name": "Noise-mask displacement transition",
+      "summary": "Route/scene change covered by a light-sweep dissolve driven by a noise mask; canvas never unmounts.",
+      "moods": ["cinematic", "immersive", "seamless", "portfolio"],
+      "industries": ["agency", "portfolio", "events", "music", "generic"],
+      "cost": "mid",
+      "recipe": {
+        "pipeline": "custom Effect: mix(sceneA, sceneB, smoothstep(noise - band))",
+        "uniforms": ["uProgress", "uBand", "uNoiseScale", "uTint"],
+        "tierCounts": { "high": 1, "mid": 1, "low": 1, "static": 0 },
+        "glslChunks": ["valueNoise", "lightSweep"]
+      },
+      "references": ["noise-mask dissolve transitions (custom EffectComposer passes)"]
+    },
+    {
+      "id": "fluid-cursor",
+      "name": "Stable-fluids cursor field",
+      "summary": "2D Navier–Stokes (advect → divergence → Jacobi pressure → gradient subtract); cursor injects velocity; composite refracts UVs.",
+      "moods": ["interactive", "playful", "immersive", "tech", "product"],
+      "industries": ["agency", "ai", "ecommerce", "portfolio", "generic"],
+      "cost": "high",
+      "recipe": {
+        "pipeline": "splat velocity → vorticity → divergence → pressure(20) → subtract → advect dye",
+        "uniforms": ["uSplatForce", "uDissipation", "uRefract"],
+        "tierCounts": { "high": 128, "mid": 64, "low": 0, "static": 0 },
+        "glslChunks": ["advect", "divergence", "jacobi", "gradient"]
+      },
+      "references": ["Stam stable fluids", "GPU fluid demos"]
+    },
+    {
+      "id": "scroll-camera-spline",
+      "name": "Scroll-driven CatmullRom camera",
+      "summary": "Lenis + ScrollTrigger scrub a camera position spline and look-at spline with banking and FOV breathing.",
+      "moods": ["cinematic", "journey", "immersive", "story"],
+      "industries": ["agency", "portfolio", "travel", "events", "fitness", "generic"],
+      "cost": "low",
+      "recipe": {
+        "pipeline": "progress 0..1 → CatmullRom.getPoint → lookAt + bank from tangent × up → FOV map",
+        "uniforms": ["uProgress", "uBank", "uFov"],
+        "tierCounts": { "high": 1, "mid": 1, "low": 1, "static": 0 },
+        "glslChunks": []
+      },
+      "references": ["scroll-scrubbed camera splines (Lenis + GSAP ScrollTrigger)"]
+    },
+    {
+      "id": "selective-bloom-stack",
+      "name": "Selective bloom + film grain stack",
+      "summary": "Post stack: scene → custom effects → selective bloom → chromatic (velocity-scaled) → grain → vignette → ACES.",
+      "moods": ["cinematic", "night", "sci-fi", "premium"],
+      "industries": ["agency", "music", "events", "ecommerce", "ai", "generic"],
+      "cost": "mid",
+      "recipe": {
+        "pipeline": "EffectComposer order with mobile drop list",
+        "uniforms": ["uBloomThreshold", "uBloomIntensity", "uGrain", "uVignette"],
+        "tierCounts": { "high": 1, "mid": 0.5, "low": 0.25, "static": 0 },
+        "glslChunks": ["aces", "filmGrain"]
+      },
+      "references": ["pmndrs/postprocessing"]
+    },
+    {
+      "id": "instanced-city",
+      "name": "Instanced procedural architecture",
+      "summary": "Web Worker builds instanced boxes + road graph; custom city shader with window flicker and map-flatten morph.",
+      "moods": ["urban", "map", "tech", "cinematic", "night"],
+      "industries": ["agency", "ai", "travel", "realestate", "generic"],
+      "cost": "mid",
+      "recipe": {
+        "pipeline": "worker → InstancedBufferGeometry → ShaderMaterial (uReveal, uMapMode)",
+        "uniforms": ["uReveal", "uMapMode", "uFogColor", "uSignal"],
+        "tierCounts": { "high": 12000, "mid": 6000, "low": 2500, "static": 0 },
+        "glslChunks": ["windowGrid", "heightFog", "hash13"]
+      },
+      "references": ["instanced mesh city/architecture patterns", "procedural window flicker"]
+    },
+    {
+      "id": "kinetic-type-split",
+      "name": "Kinetic SplitText + SDF labels",
+      "summary": "DOM SplitText line/char reveals with mask; key 3D labels via troika/drei Text; never bake body copy into WebGL.",
+      "moods": ["editorial", "portfolio", "brand", "cinematic"],
+      "industries": ["agency", "portfolio", "music", "events", "fitness", "generic"],
+      "cost": "low",
+      "recipe": {
+        "pipeline": "SplitText mask lines → yPercent 110→0 + rotate 4→0; 3D Text billboards distance-faded",
+        "uniforms": ["uLabelOpacity"],
+        "tierCounts": { "high": 8, "mid": 6, "low": 4, "static": 0 },
+        "glslChunks": []
+      },
+      "references": ["troika-three-text / drei Text for SDF labels", "GSAP SplitText line masks"]
+    },
+    {
+      "id": "spatial-audio-bed",
+      "name": "Procedural spatial audio bed",
+      "summary": "Web Audio ambient oscillators + brown noise; HRTF PannerNodes on POIs; OFF by default until explicit toggle.",
+      "moods": ["immersive", "cinematic", "spatial", "product"],
+      "industries": ["agency", "music", "events", "portfolio", "ecommerce", "generic"],
+      "cost": "low",
+      "recipe": {
+        "pipeline": "AudioContext on gesture → master → compressor → destination; listener tracks camera",
+        "uniforms": [],
+        "tierCounts": { "high": 1, "mid": 1, "low": 1, "static": 0 },
+        "glslChunks": []
+      },
+      "references": ["Web Audio HRTF"]
+    },
+    {
+      "id": "product-orbit-hero",
+      "name": "Product orbit with material theater",
+      "summary": "Hero product mesh (procedural or compressed GLB) with custom materials, slow orbit, scroll-driven explode-to-parts.",
+      "moods": ["product", "launch", "sci-fi", "premium", "hardware"],
+      "industries": ["ecommerce", "ai", "beauty", "generic", "music"],
+      "cost": "mid",
+      "recipe": {
+        "pipeline": "R3F mesh + custom ShaderMaterial → scroll progress drives explode offsets + material params",
+        "uniforms": ["uExplode", "uMetal", "uRough", "uIridescence"],
+        "tierCounts": { "high": 1, "mid": 1, "low": 1, "static": 0 },
+        "glslChunks": ["fresnel", "iridescence"]
+      },
+      "references": ["hardware launch microsites"]
+    },
+    {
+      "id": "energy-ribbon",
+      "name": "Energy ribbon / route trails",
+      "summary": "CatmullRom tubes or line strips with animated dash + bloom; used for journeys, workouts, stamp routes.",
+      "moods": ["journey", "fitness", "map", "motion", "sport"],
+      "industries": ["fitness", "travel", "events", "health", "generic"],
+      "cost": "low",
+      "recipe": {
+        "pipeline": "tube/line from path → dashOffset scrubbed by progress → selective bloom",
+        "uniforms": ["uDash", "uProgress", "uIntensity"],
+        "tierCounts": { "high": 1, "mid": 1, "low": 1, "static": 0 },
+        "glslChunks": ["dashFade"]
+      },
+      "references": ["route visualization microsites"]
+    },
+    {
+      "id": "godrays-lite",
+      "name": "Screen-space god rays (lite)",
+      "summary": "Radial blur from a light anchor in screen space; high tier only; cheap volumetric feel.",
+      "moods": ["cinematic", "finale", "sacred", "night", "premium"],
+      "industries": ["agency", "events", "music", "fitness", "generic"],
+      "cost": "mid",
+      "recipe": {
+        "pipeline": "occlusion stub → radial samples toward light UV → additive composite",
+        "uniforms": ["uLightUV", "uDensity", "uWeight"],
+        "tierCounts": { "high": 1, "mid": 0, "low": 0, "static": 0 },
+        "glslChunks": ["radialBlur"]
+      },
+      "references": ["screen-space radial light shafts"]
+    },
+    {
+      "id": "preloader-seed",
+      "name": "Progress-tied preloader seed",
+      "summary": "Loader is the first frame of the story (a point, glyph, or product silhouette) tied to real compile/worker progress.",
+      "moods": ["cinematic", "immersive", "brand", "product"],
+      "industries": ["agency", "portfolio", "ecommerce", "fitness", "music", "generic"],
+      "cost": "low",
+      "recipe": {
+        "pipeline": "track worker+shader+font progress → animate seed → explode/morph into hero scene",
+        "uniforms": ["uLoad", "uBloomSpike"],
+        "tierCounts": { "high": 1, "mid": 1, "low": 1, "static": 1 },
+        "glslChunks": []
+      },
+      "references": ["award-site preloaders as first act"]
+    }
+  ],
+  "moodAliases": {
+    "immersive": ["immersive", "webgl", "3d", "experience", "cinematic", "award"],
+    "sci-fi": ["sci-fi", "scifi", "cyber", "futuristic", "neon", "space"],
+    "product": ["product", "launch", "hardware", "headphone", "device", "gadget"],
+    "fitness": ["gym", "fitness", "workout", "training", "athletic"],
+    "portfolio": ["portfolio", "studio", "agency", "creative", "case study"],
+    "night": ["night", "dark", "noir", "after dark"],
+    "journey": ["journey", "tour", "path", "route", "explore"],
+    "organic": ["organic", "fluid", "flow", "soft"],
+    "sport": ["sport", "gym", "run", "lift", "train"]
+  }
+}
