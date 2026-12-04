@@ -45,12 +45,13 @@ Paste the mega prompt into your coding agent — or export `CLAUDE.md` / `AGENTS
 ## Features
 
 - **CLI** — `npm run forge -- "a gym website"` prints or writes a mega prompt; `--format claude|agents|cursor` for agent-native files
+- **Award tier** — `--tier award` (or UI toggle) emits a director-style immersive WebGL contract; `forge award` writes a full agent workspace
 - **Zero-config try-it** — `npm run dev` works without PostgreSQL (in-memory store). Set `DATABASE_URL` only when you want a durable library
 - **One-line → 12-section build spec** — mission, brand, design tokens, layout law, page blueprints, components, copy, motion, stack, SEO/a11y, backend, and definition of done
 - **18 industry profiles** (+ generic fallback) — fitness, coffee, restaurant, SaaS, ecommerce, agency, portfolio, real estate, health, education, fintech, travel, beauty, events, AI product, music, nonprofit, legal
 - **Deterministic engine** — keyword scoring + templates; no OpenAI/Anthropic/etc. keys required
 - **Agent exports** — copy/download mega markdown, plus CLAUDE.md, AGENTS.md, and Cursor `.mdc` wrappers
-- **Example gallery** — real forged specs in [`examples/`](examples/)
+- **Example gallery** — real forged specs in [`examples/`](examples/) and award samples in [`examples/award/`](examples/award/)
 - **Definition of done with Lighthouse targets** — Performance ≥ 90, Accessibility = 100, SEO = 100 (mobile)
 - **Saved spec library** — memory store by default; Postgres when `DATABASE_URL` is set
 - **Agent skill** — install `skills/promptforge` so Claude Code / Cursor can emit the same style of spec offline
@@ -66,10 +67,12 @@ npm install
 npm run forge -- "make a website for a gym"
 npm run forge -- "make a website for a gym" -o gym-spec.md
 npm run forge -- "make a website for a gym" --format claude -o CLAUDE.md
+npm run forge -- "immersive portfolio for a creative studio" --tier award -o award-spec.md
+npm run forge -- award "a gym website" -o ./workspaces/gym
 npm run dev
 ```
 
-Open [http://localhost:3000/forge](http://localhost:3000/forge) and try the same brief in the UI.
+Open [http://localhost:3000/forge](http://localhost:3000/forge) and try the same brief in the UI (Standard / Award toggle).
 
 ```bash
 curl http://localhost:3000/api/health
@@ -92,6 +95,31 @@ npm run dev
 | Variable | Required | Description |
 | --- | --- | --- |
 | `DATABASE_URL` | No | When set, library + `/spec/[id]` use Postgres. When unset, an in-memory store is used for the session. |
+
+## Award tier (immersive / WebGL director specs)
+
+Standard mode is for production marketing and product sites. **Award mode** is for when you want the coding agent to build a full-screen, scroll-driven WebGL experience — custom shaders, camera paths, transitions, sound, and a mandatory self-check loop — instead of a polished brochure.
+
+```bash
+npm run forge -- "product launch site for a sci-fi headphone" --tier award
+npm run forge -- award "immersive portfolio for a creative studio" -o ./workspaces/studio
+```
+
+What award mode adds (still deterministic, still no LLM inside the forge):
+
+- A **creative concept** (metaphor, world, narrative arc, rejected alternatives, art-direction rules)
+- A **storyboard** with per-scene camera moves, easing, FOV, and DOM/audio notes
+- A **technique library** pick (GPGPU particles, fluid cursor, SDF raymarch, product orbit, energy ribbons, …) so different briefs get different systems
+- **Shader / post-processing recipes**, transition grammar, motion tokens, sound design
+- **GPU performance tiers** plus reduced-motion and no-WebGL fallbacks
+- **Phase 0** install commands for verified GitHub agent skills and npm packages (`three`, R3F, GSAP, Lenis, …)
+- A **Wow Audit** gate (Playwright screenshots, Lighthouse, Awwwards-shaped scoring until scenes hit ≥ 9/10)
+
+The `award` subcommand also writes `MASTER_PROMPT.md`, `CLAUDE.md`, `AGENTS.md`, `.cursor/rules`, `scripts/install-award-skills.sh`, and `qa/CHECKLIST.md` into a workspace folder.
+
+Honest limit: a great spec raises the ceiling; it does not guarantee Site-of-the-Day results. The agent still has to execute, profile on real devices, and pass its own audit. See [docs/evaluation-award-level.md](docs/evaluation-award-level.md).
+
+Optional LLM polish stays out of band: bring your own key in the *built site* if you want it; PromptForge generation never requires one.
 
 ## Use the generated spec with Claude Code / Cursor
 
@@ -144,11 +172,14 @@ Browse checked-in specs under [`examples/`](examples/) — gym, cabin booking, S
 │   ├── db/                  # Drizzle schema (optional Postgres)
 │   └── lib/
 │       ├── engine/          # industries + deterministic enhancer
+│       ├── award/           # award-tier concept / storyboard / techniques
 │       ├── export/          # CLAUDE.md / AGENTS.md / Cursor wrappers
 │       ├── store/           # memory | postgres persistence
 │       └── skillforge/      # expertise-package composer (separate path)
+├── data/award/              # technique library JSON
 ├── skills/promptforge/      # installable agent skill
-├── docs/audit-2026-12.md    # adoption audit
+├── examples/award/          # award-tier sample specs
+├── docs/evaluation-award-level.md
 └── vercel.json
 ```
 
@@ -166,7 +197,8 @@ Browse checked-in specs under [`examples/`](examples/) — gym, cabin booking, S
 
 - Hosted demo URL + light rate limiting
 - More industry profiles (see [good first issues](docs/good-first-issues.md))
-- Optional BYO-API-key LLM polish (deterministic mode stays default)
+- Grow the award technique / concept banks without requiring an LLM
+- Optional BYO-API-key LLM polish for copy only (deterministic mode stays default)
 - Clearer naming for SkillForge compose vs website forge
 
 ## Contributing
