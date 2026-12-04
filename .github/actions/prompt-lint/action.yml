@@ -1,0 +1,101 @@
+name: PromptForge prompt lint
+description: >
+  Score AGENTS.md / CLAUDE.md / Cursor rule files with PromptForge's local
+  prompt quality linter (0–100). No secrets. No network beyond checkout + npm.
+
+inputs:
+  paths:
+    description: >
+      Space-separated paths/globs to score (evaluated in the consumer workspace).
+      Missing files are skipped.
+    required: false
+    default: "AGENTS.md CLAUDE.md .cursor/rules/*.mdc .cursor/rules/*.md"
+  min-score:
+    description: Fail the step when any scored file is below this integer (0 disables fail).
+    required: false
+    default: "0"
+  comment:
+    description: When "true", append a markdown report to GITHUB_STEP_SUMMARY.
+    required: false
+    default: "true"
+
+runs:
+  using: composite
+  steps:
+    - name: Setup Node
+      uses: actions/setup-node@v4
+      with:
+        node-version: "22"
+
+    - name: Install PromptForge toolchain
+      shell: bash
+      working-directory: ${{ github.action_path }}/../../..
+      run: |
+        if [ -f package-lock.json ]; then npm ci --ignore-scripts; else npm install --ignore-scripts; fi
+
+    - name: Score prompt files
+      id: score
+      shell: bash
+      env:
+        INPUT_PATHS: ${{ inputs.paths }}
+        MIN_SCORE: ${{ inputs.min-score }}
+        DO_COMMENT: ${{ inputs.comment }}
+        PF_ROOT: ${{ github.action_path }}/../../..
+      run: |
+        set -euo pipefail
+        REPORT="$(mktemp)"
+        LOWEST=100
+        FOUND=0
+        FAIL=0
+        SCORE_CMD=(npx --yes --prefix "$PF_ROOT" tsx "$PF_ROOT/src/cli/promptforge.ts" score)
+
+        echo "## PromptForge prompt lint" > "$REPORT"
+        echo "" >> "$REPORT"
+        echo "Deterministic local heuristics (no LLM). Scored with \`prompt-forge score\`." >> "$REPORT"
+        echo "" >> "$REPORT"
+
+        # shellcheck disable=SC2086
+        for pattern in $INPUT_PATHS; do
+          shopt -s nullglob
+          for file in $pattern; do
+            if [ ! -f "$file" ]; then
+              continue
+            fi
+            ABS="$(pwd)/$file"
+            FOUND=$((FOUND + 1))
+            JSON=$("${SCORE_CMD[@]}" "$ABS" --json)
+            SCORE=$(node -e "const j=JSON.parse(process.argv[1]); process.stdout.write(String(j.score))" "$JSON")
+            GRADE=$(node -e "const j=JSON.parse(process.argv[1]); process.stdout.write(String(j.grade))" "$JSON")
+            echo "### \`$file\` — **${SCORE}/100** (grade ${GRADE})" >> "$REPORT"
+            echo "" >> "$REPORT"
+            "${SCORE_CMD[@]}" "$ABS" >> "$REPORT"
+            echo "" >> "$REPORT"
+            if [ "$SCORE" -lt "$LOWEST" ]; then LOWEST=$SCORE; fi
+            if [ "${MIN_SCORE}" != "0" ] && [ "$SCORE" -lt "${MIN_SCORE}" ]; then
+              FAIL=1
+            fi
+          done
+          shopt -u nullglob
+        done
+
+        if [ "$FOUND" -eq 0 ]; then
+          echo "No prompt files matched. Nothing to score." >> "$REPORT"
+          echo "found=0" >> "$GITHUB_OUTPUT"
+          echo "lowest=0" >> "$GITHUB_OUTPUT"
+        else
+          echo "found=$FOUND" >> "$GITHUB_OUTPUT"
+          echo "lowest=$LOWEST" >> "$GITHUB_OUTPUT"
+        fi
+
+        if [ "${DO_COMMENT}" = "true" ] && [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+          cat "$REPORT" >> "$GITHUB_STEP_SUMMARY"
+        fi
+
+        mkdir -p .promptforge
+        cp "$REPORT" .promptforge/prompt-lint-report.md
+        echo "report=.promptforge/prompt-lint-report.md" >> "$GITHUB_OUTPUT"
+
+        if [ "$FAIL" -eq 1 ]; then
+          echo "One or more prompts scored below min-score=${MIN_SCORE}" >&2
+          exit 1
+        fi
