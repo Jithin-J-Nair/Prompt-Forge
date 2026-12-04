@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Menu, X } from "lucide-react";
 import clsx from "clsx";
 import { Logo } from "@/components/logo";
@@ -53,8 +53,7 @@ export function Nav() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const { t } = useLocale();
-
-  useEffect(() => setOpen(false), [pathname]);
+  const closeMenu = () => setOpen(false);
 
   return (
     <header className="sticky top-0 z-40 border-b border-base-300 bg-base-100/85 backdrop-blur-lg">
@@ -69,7 +68,12 @@ export function Nav() {
           >
             {open ? <X className="size-5" /> : <Menu className="size-5" />}
           </button>
-          <Link href="/" aria-label={t("nav.homeAria")} className="rounded-field">
+          <Link
+            href="/"
+            aria-label={t("nav.homeAria")}
+            className="rounded-field"
+            onClick={closeMenu}
+          >
             <Logo />
           </Link>
         </div>
@@ -97,7 +101,7 @@ export function Nav() {
 
         <div className="flex items-center gap-2 sm:gap-3">
           <LanguageToggle />
-          <Link href="/skillforge" className="btn btn-primary btn-sm">
+          <Link href="/skillforge" className="btn btn-primary btn-sm" onClick={closeMenu}>
             {t("nav.composePack")}
           </Link>
         </div>
@@ -110,6 +114,7 @@ export function Nav() {
               <li key={link.href}>
                 <Link
                   href={link.href}
+                  onClick={closeMenu}
                   className={clsx(
                     "block rounded-field px-3 py-3 font-display text-xl font-semibold",
                     isActive(pathname, link.href) ? "bg-base-200" : "hover:bg-base-200/60",
@@ -122,6 +127,7 @@ export function Nav() {
             <li>
               <Link
                 href="/#how"
+                onClick={closeMenu}
                 className="block rounded-field px-3 py-3 font-display text-xl font-semibold hover:bg-base-200/60"
               >
                 {t("nav.howItWorks")}

@@ -154,19 +154,6 @@ export function SkillForgeComposer() {
     }
   }
 
-  useEffect(() => {
-    void refreshServerPackages();
-  }, []);
-
-  useEffect(() => {
-    const q = params.get("q")?.trim();
-    if (!q || q.length < 3 || autoRan.current) return;
-    autoRan.current = true;
-    setBrief(q);
-    void compose();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional one-shot from ?q=
-  }, [params]);
-
   async function compose(overrideBrief?: string) {
     if (busy) return;
     const source = overrideBrief ?? brief;
@@ -211,6 +198,25 @@ export function SkillForgeComposer() {
       setBusy(false);
     }
   }
+
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      void refreshServerPackages();
+    }, 0);
+    return () => window.clearTimeout(t);
+  }, []);
+
+  useEffect(() => {
+    const q = params.get("q")?.trim();
+    if (!q || q.length < 3 || autoRan.current) return;
+    autoRan.current = true;
+    const t = window.setTimeout(() => {
+      setBrief(q);
+      void compose(q);
+    }, 0);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional one-shot from ?q=
+  }, [params]);
 
   function downloadBlob(filename: string, contents: string, type: string) {
     const blob = new Blob([contents], { type });

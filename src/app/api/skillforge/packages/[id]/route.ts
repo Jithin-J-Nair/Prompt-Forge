@@ -1,7 +1,5 @@
-import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { db } from "@/db";
-import { skillforgePackages } from "@/db/schema";
+import { getStore } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
@@ -19,11 +17,8 @@ export async function GET(
   }
 
   try {
-    const [row] = await db
-      .select()
-      .from(skillforgePackages)
-      .where(eq(skillforgePackages.id, id))
-      .limit(1);
+    const store = getStore();
+    const row = await store.getSkillforgePackage(id);
 
     if (!row) {
       return NextResponse.json(
@@ -32,7 +27,10 @@ export async function GET(
       );
     }
 
-    return NextResponse.json(row, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json(
+      { ...row, store: store.mode },
+      { headers: { "Cache-Control": "no-store" } },
+    );
   } catch (error) {
     console.error("skillforge package get failed", error);
     return NextResponse.json(

@@ -68,7 +68,7 @@ export function TypeCycle({
         t = setTimeout(() => setText(current.slice(0, text.length - 1)), 14);
       } else {
         idx.current += 1;
-        setPhase("typing");
+        t = setTimeout(() => setPhase("typing"), 0);
       }
     }
     return () => clearTimeout(t);

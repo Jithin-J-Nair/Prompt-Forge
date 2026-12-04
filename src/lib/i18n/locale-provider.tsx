@@ -6,7 +6,7 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useState,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
 import { formatMessage, messages, type MessageKey } from "./messages";
@@ -39,8 +39,7 @@ function readCookieLocale(): Locale | null {
   return isLocale(raw) ? raw : null;
 }
 
-function detectInitialLocale(): Locale {
-  if (typeof window === "undefined") return DEFAULT_LOCALE;
+function detectClientLocale(): Locale {
   try {
     const stored = window.localStorage.getItem(LOCALE_STORAGE_KEY);
     if (isLocale(stored)) return stored;
@@ -64,27 +63,60 @@ function persistLocale(locale: Locale) {
   document.cookie = `${LOCALE_COOKIE}=${encodeURIComponent(locale)}; path=/; max-age=${maxAge}; SameSite=Lax`;
 }
 
+let localeSnapshot: Locale = DEFAULT_LOCALE;
+const localeListeners = new Set<() => void>();
+
+function emitLocale() {
+  for (const listener of localeListeners) listener();
+}
+
+function subscribeLocale(onStoreChange: () => void) {
+  localeListeners.add(onStoreChange);
+  return () => {
+    localeListeners.delete(onStoreChange);
+  };
+}
+
+function getLocaleSnapshot(): Locale {
+  return localeSnapshot;
+}
+
+function getServerLocaleSnapshot(): Locale {
+  return DEFAULT_LOCALE;
+}
+
+function writeLocale(next: Locale) {
+  localeSnapshot = next;
+  persistLocale(next);
+  emitLocale();
+}
+
 export function LocaleProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>(DEFAULT_LOCALE);
-  const [ready, setReady] = useState(false);
+  const locale = useSyncExternalStore(
+    subscribeLocale,
+    getLocaleSnapshot,
+    getServerLocaleSnapshot,
+  );
 
   useEffect(() => {
-    const initial = detectInitialLocale();
-    setLocaleState(initial);
-    persistLocale(initial);
-    setReady(true);
+    const detected = detectClientLocale();
+    if (detected !== localeSnapshot) {
+      writeLocale(detected);
+    } else {
+      persistLocale(detected);
+      document.documentElement.lang = detected === "ja" ? "ja" : "en";
+      document.documentElement.dataset.locale = detected;
+    }
   }, []);
 
   useEffect(() => {
-    if (!ready) return;
     document.documentElement.lang = locale === "ja" ? "ja" : "en";
     document.documentElement.dataset.locale = locale;
-  }, [locale, ready]);
+  }, [locale]);
 
   const setLocale = useCallback((next: Locale) => {
     if (!LOCALES.includes(next)) return;
-    setLocaleState(next);
-    persistLocale(next);
+    writeLocale(next);
   }, []);
 
   const t = useCallback<TranslateFn>(

@@ -83,11 +83,11 @@ export function CookTerminal({ className }: { className?: string }) {
 
   useEffect(() => {
     if (reduce) {
-      setVisible(full.length);
-      return;
+      const t = window.setTimeout(() => setVisible(full.length), 0);
+      return () => window.clearTimeout(t);
     }
-    setVisible(0);
     let i = 0;
+    const boot = window.setTimeout(() => setVisible(0), 0);
     const id = window.setInterval(() => {
       i += 1;
       if (i > full.length + 6) {
@@ -97,7 +97,10 @@ export function CookTerminal({ className }: { className?: string }) {
       }
       setVisible(Math.min(i, full.length));
     }, 420);
-    return () => window.clearInterval(id);
+    return () => {
+      window.clearTimeout(boot);
+      window.clearInterval(id);
+    };
   }, [reduce, full.length]);
 
   useEffect(() => {

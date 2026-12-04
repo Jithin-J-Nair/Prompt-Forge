@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { eq } from "drizzle-orm";
 import { ArrowLeft, Flame } from "lucide-react";
-import { db } from "@/db";
-import { prompts } from "@/db/schema";
+import { getStore } from "@/lib/store";
 import type { EnhancedSpec } from "@/lib/engine/enhancer";
 import { Nav, Footer, Atmosphere, SectionLabel } from "@/components/chrome";
 import { SpecRenderer } from "@/components/spec-renderer";
@@ -16,8 +14,7 @@ type Props = { params: Promise<{ id: string }> };
 async function load(id: string) {
   const num = Number(id);
   if (!Number.isInteger(num)) return null;
-  const [row] = await db.select().from(prompts).where(eq(prompts.id, num)).limit(1);
-  return row ?? null;
+  return getStore().getPrompt(num);
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -35,7 +32,8 @@ export default async function SpecPage({ params }: Props) {
   const row = await load(id);
   if (!row) notFound();
 
-  const spec = row.spec as unknown as EnhancedSpec;
+  const spec = row.spec as EnhancedSpec;
+  const store = getStore();
 
   return (
     <>
@@ -52,7 +50,11 @@ export default async function SpecPage({ params }: Props) {
             Forge another
           </Link>
         </div>
-        <SectionLabel>Permanent record · #{String(row.id).padStart(4, "0")}</SectionLabel>
+        <SectionLabel>
+          {store.mode === "memory" ? "Session record" : "Permanent record"} · #
+          {String(row.id).padStart(4, "0")}
+          {store.mode === "memory" ? " · in-memory" : ""}
+        </SectionLabel>
         <SpecRenderer spec={spec} createdAt={row.createdAt} />
       </main>
       <Footer />

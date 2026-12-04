@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
-import { db } from "@/db";
-import { prompts } from "@/db/schema";
 import { enhancePrompt } from "@/lib/engine/enhancer";
+import { getStore } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
@@ -24,29 +23,33 @@ export async function POST(req: Request) {
     }
 
     const spec = enhancePrompt(prompt);
+    const store = getStore();
 
     try {
-      const [row] = await db
-        .insert(prompts)
-        .values({
-          rawPrompt: spec.rawPrompt,
-          title: spec.title,
-          industry: spec.industry,
-          industryId: spec.industryId,
-          brandName: spec.brand.name,
-          spec: spec as unknown as Record<string, unknown>,
-          megaPrompt: spec.megaPrompt,
-          wordCount: spec.stats.words,
-        })
-        .returning({ id: prompts.id, createdAt: prompts.createdAt });
+      const row = await store.savePrompt({
+        rawPrompt: spec.rawPrompt,
+        title: spec.title,
+        industry: spec.industry,
+        industryId: spec.industryId,
+        brandName: spec.brand.name,
+        spec,
+        megaPrompt: spec.megaPrompt,
+        wordCount: spec.stats.words,
+      });
 
-      return NextResponse.json({ id: row.id, createdAt: row.createdAt, spec });
+      return NextResponse.json({
+        id: row.id,
+        createdAt: row.createdAt,
+        store: store.mode,
+        spec,
+      });
     } catch (persistError) {
       console.error("enhance persist failed; returning ephemeral spec", persistError);
       return NextResponse.json({
         id: null,
         createdAt: new Date().toISOString(),
         ephemeral: true,
+        store: store.mode,
         spec,
       });
     }
