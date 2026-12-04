@@ -43,6 +43,7 @@ export function ForgeConsole() {
   const router = useRouter();
   const params = useSearchParams();
   const [brief, setBrief] = useState("");
+  const [tier, setTier] = useState<"standard" | "award">("standard");
   const [phase, setPhase] = useState<Phase>("idle");
   const [stage, setStage] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -98,7 +99,7 @@ export function ForgeConsole() {
         const res = await fetch("/api/enhance", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ prompt }),
+          body: JSON.stringify({ prompt, tier }),
         });
         const data = await res.json();
         if (!res.ok) {
@@ -122,7 +123,7 @@ export function ForgeConsole() {
         setPhase("error");
       }
     },
-    [brief, phase, t],
+    [brief, phase, t, tier],
   );
 
   useEffect(() => {
@@ -168,6 +169,36 @@ export function ForgeConsole() {
                 {t("forge.hint")}
               </p>
             </fieldset>
+
+            <div className="mt-4">
+              <div role="group" aria-label="Forge tier" className="join w-full">
+                <button
+                  type="button"
+                  className={clsx(
+                    "btn join-item flex-1",
+                    tier === "standard" ? "btn-primary" : "btn-ghost",
+                  )}
+                  aria-pressed={tier === "standard"}
+                  disabled={phase === "forging"}
+                  onClick={() => setTier("standard")}
+                >
+                  {t("forge.tierStandard")}
+                </button>
+                <button
+                  type="button"
+                  className={clsx(
+                    "btn join-item flex-1",
+                    tier === "award" ? "btn-primary" : "btn-ghost",
+                  )}
+                  aria-pressed={tier === "award"}
+                  disabled={phase === "forging"}
+                  onClick={() => setTier("award")}
+                >
+                  {t("forge.tierAward")}
+                </button>
+              </div>
+              <p className="label mt-2 opacity-70">{t("forge.tierHint")}</p>
+            </div>
 
             <button
               type="button"
