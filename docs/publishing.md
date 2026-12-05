@@ -34,13 +34,15 @@ npm publish --access public
 
 ```bash
 npx prompt-forge@latest "make a website for a gym" | head
-npx prompt-forge@latest score --help
+npx prompt-forge@latest score examples/fitness-gym.md   # or any local .md
 npx prompt-forge@latest mcp   # then Ctrl+C; should start stdio server without errors
 ```
 
+CI also runs `npm pack` and smokes the CLI from the tarball on every verify job (forge, score, BYOK eval refusal without a key).
+
 ## What gets published
 
-See the `files` whitelist in `package.json`: CLI (`bin` + `src/cli`), libraries (`src/lib`, `src/mcp`), `data/`, `knowledge/`, license, README, and selected docs. The Next.js app UI is **not** required for the CLI/MCP tarball to work, but `src/lib` is shared.
+See the `files` whitelist in `package.json`: CLI (`bin` + `src/cli`), libraries (`src/lib`, `src/mcp`), `data/`, `knowledge/`, license, README, and selected docs. The Next.js app UI is **not** required for the CLI/MCP tarball to work, but `src/lib` is shared. CLI-reachable modules use relative imports (not `@/`) so the packed tarball runs under `tsx` without a Next.js path alias setup.
 
 ## Rollback
 

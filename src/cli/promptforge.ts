@@ -5,6 +5,7 @@
  * Usage:
  *   npx prompt-forge "make a website for a gym"
  *   npx prompt-forge score AGENTS.md
+ *   npx prompt-forge eval "make a website for a gym"
  *   npx prompt-forge mcp
  *   npm run forge -- award "sci-fi headphone launch" -o ./workspaces/headphone
  */
@@ -12,6 +13,15 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { forgeAward, isAwardTier, writeAwardWorkspace } from "../lib/award";
+import {
+  defaultModelFor,
+  formatEvalReport,
+  parseProvider,
+  resolveApiKeyFromEnv,
+  runEval,
+  safeErrorMessage,
+  type LlmProvider,
+} from "../lib/eval";
 import { enhancePrompt } from "../lib/engine/enhancer";
 import {
   defaultFilename,
@@ -35,12 +45,13 @@ type CliOptions = {
 };
 
 function printHelp(): void {
-  process.stdout.write(`PromptForge — one-line brief → agent build spec (deterministic, no LLM)
+  process.stdout.write(`PromptForge — one-line brief → agent build spec (deterministic forge; BYOK eval)
 
 Usage:
   npx prompt-forge "<brief>" [options]
   npx prompt-forge award "<brief>" [-o <workspace-dir>]
   npx prompt-forge score <file.md> [--json]
+  npx prompt-forge eval "<brief>" [eval options]
   npx prompt-forge mcp
   npm run forge -- "<brief>" [options]
 
@@ -53,7 +64,15 @@ Options:
 
 Subcommands:
   score <file>           Lint a prompt file with the local quality scorer (0–100)
-  mcp                    Start the MCP server on stdio (forge_prompt, list_industries, score_prompt)
+  eval "<brief>"         Before/after BYOK eval (raw vs forged → model → judge)
+  mcp                    Start the MCP server on stdio (forge_prompt, list_industries, score_prompt, eval_prompt)
+
+Eval options (also: PROMPT_FORGE_API_KEY / OPENAI_API_KEY / ANTHROPIC_API_KEY):
+  --provider <name>      openai | anthropic
+  --model <id>           Runner model
+  --judge-model <id>     Judge model (defaults to --model)
+  --base-url <url>       Compatible API base URL
+  --api-key <key>        Prefer env vars; never logged
 
 Award tier:
   Produces a director-style immersive WebGL build contract: creative concept,
@@ -64,6 +83,7 @@ Examples:
   npx prompt-forge "make a website for a gym"
   npx prompt-forge "clinic landing page" --format agents -o AGENTS.md
   npx prompt-forge score CLAUDE.md
+  PROMPT_FORGE_API_KEY=sk-… npx prompt-forge eval "make a website for a gym"
   npx prompt-forge mcp
 `);
 }
@@ -175,6 +195,146 @@ async function runScore(argv: string[]): Promise<void> {
   }
 }
 
+type EvalCliOptions = {
+  brief: string;
+  provider: LlmProvider;
+  model?: string;
+  judgeModel?: string;
+  baseUrl?: string;
+  apiKey?: string;
+  json: boolean;
+  help: boolean;
+};
+
+function parseEvalArgs(argv: string[]): EvalCliOptions {
+  const opts: EvalCliOptions = {
+    brief: "",
+    provider: "openai",
+    json: false,
+    help: false,
+  };
+  const positionals: string[] = [];
+  const args = [...argv];
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i]!;
+    if (arg === "-h" || arg === "--help") {
+      opts.help = true;
+      continue;
+    }
+    if (arg === "--json") {
+      opts.json = true;
+      continue;
+    }
+    if (arg === "--provider") {
+      opts.provider = parseProvider(args[++i]);
+      continue;
+    }
+    if (arg.startsWith("--provider=")) {
+      opts.provider = parseProvider(arg.slice("--provider=".length));
+      continue;
+    }
+    if (arg === "--model") {
+      opts.model = args[++i];
+      continue;
+    }
+    if (arg.startsWith("--model=")) {
+      opts.model = arg.slice("--model=".length);
+      continue;
+    }
+    if (arg === "--judge-model") {
+      opts.judgeModel = args[++i];
+      continue;
+    }
+    if (arg.startsWith("--judge-model=")) {
+      opts.judgeModel = arg.slice("--judge-model=".length);
+      continue;
+    }
+    if (arg === "--base-url") {
+      opts.baseUrl = args[++i];
+      continue;
+    }
+    if (arg.startsWith("--base-url=")) {
+      opts.baseUrl = arg.slice("--base-url=".length);
+      continue;
+    }
+    if (arg === "--api-key") {
+      opts.apiKey = args[++i];
+      continue;
+    }
+    if (arg.startsWith("--api-key=")) {
+      opts.apiKey = arg.slice("--api-key=".length);
+      continue;
+    }
+    if (arg.startsWith("-")) {
+      throw new Error(`Unknown eval option: ${arg}`);
+    }
+    positionals.push(arg);
+  }
+  opts.brief = positionals.join(" ").trim();
+  return opts;
+}
+
+async function runEvalCommand(argv: string[]): Promise<void> {
+  let opts: EvalCliOptions;
+  try {
+    opts = parseEvalArgs(argv);
+  } catch (err) {
+    process.stderr.write(`${safeErrorMessage(err)}\n`);
+    process.exitCode = 1;
+    return;
+  }
+
+  if (opts.help || !opts.brief) {
+    process.stdout.write(
+      `Usage: prompt-forge eval "<brief>" [--provider openai|anthropic] [--model id] [--json]\n` +
+        `Env: PROMPT_FORGE_API_KEY or OPENAI_API_KEY / ANTHROPIC_API_KEY\n`,
+    );
+    process.exitCode = opts.help ? 0 : 1;
+    return;
+  }
+
+  if (
+    opts.provider === "openai" &&
+    !resolveApiKeyFromEnv("openai", opts.apiKey) &&
+    resolveApiKeyFromEnv("anthropic", opts.apiKey)
+  ) {
+    opts.provider = "anthropic";
+  }
+
+  const apiKey = resolveApiKeyFromEnv(opts.provider, opts.apiKey);
+  if (!apiKey) {
+    process.stderr.write(
+      "No API key. Set PROMPT_FORGE_API_KEY (or OPENAI_API_KEY / ANTHROPIC_API_KEY) or pass --api-key.\n",
+    );
+    process.exitCode = 1;
+    return;
+  }
+
+  const model = opts.model?.trim() || defaultModelFor(opts.provider);
+  const judgeModel = opts.judgeModel?.trim() || model;
+
+  try {
+    const result = await runEval({
+      brief: opts.brief,
+      config: {
+        provider: opts.provider,
+        apiKey,
+        model,
+        judgeModel,
+        baseUrl: opts.baseUrl,
+      },
+    });
+    if (opts.json) {
+      process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
+    } else {
+      process.stdout.write(formatEvalReport(result));
+    }
+  } catch (err) {
+    process.stderr.write(`${safeErrorMessage(err)}\n`);
+    process.exitCode = 1;
+  }
+}
+
 async function main(): Promise<void> {
   const argv = process.argv.slice(2);
   if (argv[0] === "mcp") {
@@ -184,6 +344,10 @@ async function main(): Promise<void> {
   }
   if (argv[0] === "score") {
     await runScore(argv.slice(1));
+    return;
+  }
+  if (argv[0] === "eval") {
+    await runEvalCommand(argv.slice(1));
     return;
   }
 

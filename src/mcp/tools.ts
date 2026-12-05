@@ -3,6 +3,15 @@
  */
 
 import { forgeAward, isAwardTier } from "../lib/award";
+import {
+  defaultModelFor,
+  formatEvalReport,
+  parseProvider,
+  resolveApiKeyFromEnv,
+  runEval,
+  type EvalRunResult,
+  type LlmProvider,
+} from "../lib/eval";
 import { enhancePrompt } from "../lib/engine/enhancer";
 import { INDUSTRIES } from "../lib/engine/industries";
 import {
@@ -107,5 +116,62 @@ export function scorePromptTool(args: ScorePromptArgs): PromptScoreResult & {
   return {
     ...result,
     report: formatPromptScoreReport(result),
+  };
+}
+
+export type EvalPromptArgs = {
+  brief: string;
+  provider?: string;
+  model?: string;
+  judgeModel?: string;
+  baseUrl?: string;
+  /** Optional explicit key; prefer env PROMPT_FORGE_API_KEY / OPENAI_API_KEY / ANTHROPIC_API_KEY. */
+  apiKey?: string;
+};
+
+export async function evalPromptTool(
+  args: EvalPromptArgs,
+): Promise<EvalRunResult & { report: string }> {
+  const brief = (args.brief ?? "").trim();
+  if (brief.length < 3) {
+    throw new Error("brief must be at least 3 characters");
+  }
+  if (brief.length > 400) {
+    throw new Error("brief must be at most 400 characters");
+  }
+
+  let provider: LlmProvider = parseProvider(args.provider ?? "openai");
+  if (
+    provider === "openai" &&
+    !resolveApiKeyFromEnv("openai", args.apiKey) &&
+    resolveApiKeyFromEnv("anthropic", args.apiKey)
+  ) {
+    provider = "anthropic";
+  }
+
+  const apiKey = resolveApiKeyFromEnv(provider, args.apiKey);
+  if (!apiKey) {
+    throw new Error(
+      "API key required. Set PROMPT_FORGE_API_KEY (or OPENAI_API_KEY / ANTHROPIC_API_KEY) in the MCP server env. Bring-your-own-key only.",
+    );
+  }
+
+  const model = args.model?.trim() || defaultModelFor(provider);
+  const judgeModel = args.judgeModel?.trim() || model;
+
+  const result = await runEval({
+    brief,
+    config: {
+      provider,
+      apiKey,
+      model,
+      judgeModel,
+      baseUrl: args.baseUrl?.trim() || undefined,
+    },
+  });
+
+  return {
+    ...result,
+    report: formatEvalReport(result),
   };
 }
