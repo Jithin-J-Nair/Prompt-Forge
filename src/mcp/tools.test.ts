@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  evalPromptTool,
   forgePromptTool,
   listIndustriesTool,
   scorePromptTool,
@@ -52,4 +53,29 @@ test("score_prompt wraps the linter", () => {
   });
   assert.ok(r.score >= 0 && r.score <= 100);
   assert.match(r.report, /Score:/);
+});
+
+test("eval_prompt requires BYOK env when no key passed", async () => {
+  const prev = {
+    PROMPT_FORGE_API_KEY: process.env.PROMPT_FORGE_API_KEY,
+    OPENAI_API_KEY: process.env.OPENAI_API_KEY,
+    ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY,
+  };
+  delete process.env.PROMPT_FORGE_API_KEY;
+  delete process.env.OPENAI_API_KEY;
+  delete process.env.ANTHROPIC_API_KEY;
+  try {
+    await assert.rejects(
+      () => evalPromptTool({ brief: "make a website for a gym" }),
+      /API key required/i,
+    );
+  } finally {
+    if (prev.PROMPT_FORGE_API_KEY != null) {
+      process.env.PROMPT_FORGE_API_KEY = prev.PROMPT_FORGE_API_KEY;
+    }
+    if (prev.OPENAI_API_KEY != null) process.env.OPENAI_API_KEY = prev.OPENAI_API_KEY;
+    if (prev.ANTHROPIC_API_KEY != null) {
+      process.env.ANTHROPIC_API_KEY = prev.ANTHROPIC_API_KEY;
+    }
+  }
 });

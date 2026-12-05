@@ -19,9 +19,9 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - name: Set up Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: npm
@@ -35,8 +35,30 @@ jobs:
         run: npm test
       - name: CLI smoke
         run: npm run forge -- "make a website for a gym" | head -n 20
+      - name: npm pack CLI smoke
+        run: |
+          set -euo pipefail
+          TARBALL=$(npm pack --silent)
+          test -n "$TARBALL"
+          SMOKE_DIR=$(mktemp -d)
+          mkdir -p "$SMOKE_DIR"
+          cd "$SMOKE_DIR"
+          npm init -y >/dev/null
+          npm install "$GITHUB_WORKSPACE/$TARBALL" --silent
+          npx prompt-forge --help | head -n 5
+          npx prompt-forge "make a website for a gym" | head -n 20
+          npx prompt-forge score --help | head -n 3 || true
+          # score needs a file; forge a prompt to a temp file via the package
+          npx prompt-forge "make a website for a gym" -o ./gym.md
+          npx prompt-forge score ./gym.md | head -n 10
+          # eval without key should fail cleanly (BYOK)
+          if npx prompt-forge eval "make a website for a gym" 2>/tmp/pf-eval.err; then
+            echo "eval unexpectedly succeeded without a key" >&2
+            exit 1
+          fi
+          grep -qi "API key" /tmp/pf-eval.err
+          rm -f "$GITHUB_WORKSPACE/$TARBALL"
       - name: Production build (memory store / no DATABASE_URL)
         run: npm run build
         env:
           NEXT_TELEMETRY_DISABLED: 1
-

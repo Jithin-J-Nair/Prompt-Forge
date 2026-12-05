@@ -1,4 +1,4 @@
-import { enhancePrompt, hashSeed } from "@/lib/engine/enhancer";
+import { enhancePrompt, hashSeed } from "../engine/enhancer";
 import { bootstrapMarkdownSection, buildBootstrapScript } from "./bootstrap";
 import { synthesizeCreativeConcept } from "./concept";
 import { buildMotionTokens, buildPerfBudgets, buildSoundDesign } from "./motion";

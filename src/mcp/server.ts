@@ -10,6 +10,7 @@ import {
   ListToolsRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
 import {
+  evalPromptTool,
   forgePromptTool,
   listIndustriesTool,
   scorePromptTool,
@@ -63,6 +64,38 @@ const TOOLS = [
         },
       },
       required: ["prompt"],
+    },
+  },
+  {
+    name: "eval_prompt",
+    description:
+      "BYOK before/after eval: forge the brief, score raw vs forged locally, run both through the user's OpenAI- or Anthropic-compatible API (key from env), judge both outputs, and report whether the 0–100 score agrees with the judge. Never logs the key.",
+    inputSchema: {
+      type: "object" as const,
+      properties: {
+        brief: {
+          type: "string",
+          description: "One-line project brief (3–400 chars)",
+        },
+        provider: {
+          type: "string",
+          description: "openai (default) or anthropic",
+          enum: ["openai", "anthropic"],
+        },
+        model: {
+          type: "string",
+          description: "Runner model id (provider default if omitted)",
+        },
+        judgeModel: {
+          type: "string",
+          description: "Judge model id (defaults to model)",
+        },
+        baseUrl: {
+          type: "string",
+          description: "Optional OpenAI- or Anthropic-compatible base URL",
+        },
+      },
+      required: ["brief"],
     },
   },
 ];
@@ -119,6 +152,51 @@ export async function startMcpServer(): Promise<void> {
                   dimensions: result.dimensions,
                   suggestions: result.suggestions,
                   stats: result.stats,
+                },
+                null,
+                2,
+              ),
+            },
+          ],
+        };
+      }
+
+      if (name === "eval_prompt") {
+        const result = await evalPromptTool({
+          brief: String(args.brief ?? ""),
+          provider: args.provider != null ? String(args.provider) : undefined,
+          model: args.model != null ? String(args.model) : undefined,
+          judgeModel:
+            args.judgeModel != null ? String(args.judgeModel) : undefined,
+          baseUrl: args.baseUrl != null ? String(args.baseUrl) : undefined,
+        });
+        return {
+          content: [
+            { type: "text" as const, text: result.report },
+            {
+              type: "text" as const,
+              text: JSON.stringify(
+                {
+                  brief: result.brief,
+                  industryId: result.industryId,
+                  brandName: result.brandName,
+                  local: result.local,
+                  judge: {
+                    raw: {
+                      score: result.judge.raw.score,
+                      summary: result.judge.raw.summary,
+                      dimensions: result.judge.raw.dimensions,
+                    },
+                    forged: {
+                      score: result.judge.forged.score,
+                      summary: result.judge.forged.summary,
+                      dimensions: result.judge.forged.dimensions,
+                    },
+                    prefersForged: result.judge.prefersForged,
+                    delta: result.judge.delta,
+                  },
+                  agreement: result.agreement,
+                  models: result.models,
                 },
                 null,
                 2,
