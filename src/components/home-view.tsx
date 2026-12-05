@@ -56,9 +56,9 @@ export function HomeView() {
             >
               PromptForge
             </h1>
-            <p className="mt-5 max-w-[28rem] text-lg leading-relaxed text-base-content/80">
-              One lazy sentence in. A twelve-section website build spec out —
-              deterministic, no LLM inside the forge.
+            <p className="mt-5 max-w-[32rem] text-lg leading-relaxed text-base-content/80">
+              Industry templates, an explainable 0–100 score, and a BYOK eval that
+              proves it — plus MCP and CLI where you already work.
             </p>
 
             <form
