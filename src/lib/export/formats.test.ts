@@ -43,6 +43,9 @@ describe("export formats", () => {
 
   it("renderExport returns mega by default without inventing LLM claims", () => {
     const mega = renderExport(spec, "mega");
+    assert.match(mega, /^---\n/);
+    assert.match(mega, new RegExp(`brand: ${spec.brand.name}`));
+    assert.match(mega, new RegExp(`industry: ${spec.industryId}`));
     assert.match(mega, /Deterministic template engine/);
     assert.doesNotMatch(mega, /OpenAI|Anthropic API key/i);
   });

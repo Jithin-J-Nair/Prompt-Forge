@@ -67,6 +67,19 @@ function agentPreamble(spec: EnhancedSpec, audience: string): string {
   ].join("\n");
 }
 
+/** Export the generated build specification as a standalone Markdown document. */
+export function toMegaMd(spec: EnhancedSpec): string {
+  const megaPrompt = spec.megaPrompt.endsWith("\n")
+    ? spec.megaPrompt
+    : `${spec.megaPrompt}\n`;
+
+  return (
+    frontMatter(spec) +
+    `# ${spec.brand.name} — build specification\n\n` +
+    megaPrompt
+  );
+}
+
 /** Wrap a mega prompt for Claude Code as CLAUDE.md project instructions. */
 export function toClaudeMd(spec: EnhancedSpec): string {
   return (
@@ -115,6 +128,6 @@ export function renderExport(spec: EnhancedSpec, format: ExportFormat): string {
       return toCursorRule(spec);
     case "mega":
     default:
-      return spec.megaPrompt.endsWith("\n") ? spec.megaPrompt : `${spec.megaPrompt}\n`;
+      return toMegaMd(spec);
   }
 }
