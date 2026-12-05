@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "description": "Committed raw briefs for PromptForge before/after eval. No fabricated scores — run with `npm run bench` and a BYOK key.",
+  "cases": [
+    {
+      "id": "fitness-01",
+      "industryId": "fitness",
+      "brief": "make a website for a neighborhood gym with class booking"
+    },
+    {
+      "id": "fitness-02",
+      "industryId": "fitness",
+      "brief": "personal training studio site focused on strength coaching"
+    },
+    {
+      "id": "coffee-01",
+      "industryId": "coffee",
+      "brief": "website for a specialty coffee roastery with subscription bags"
+    },
+    {
+      "id": "coffee-02",
+      "industryId": "coffee",
+      "brief": "cafe landing page for a single-origin espresso bar"
+    },
+    {
+      "id": "restaurant-01",
+      "industryId": "restaurant",
+      "brief": "modern restaurant site with menu and reservation CTA"
+    },
+    {
+      "id": "saas-01",
+      "industryId": "saas",
+      "brief": "marketing site for an invoicing SaaS for freelancers"
+    },
+    {
+      "id": "saas-02",
+      "industryId": "saas",
+      "brief": "B2B analytics dashboard product landing page"
+    },
+    {
+      "id": "ecommerce-01",
+      "industryId": "ecommerce",
+      "brief": "online store for outdoor camping gear"
+    },
+    {
+      "id": "agency-01",
+      "industryId": "agency",
+      "brief": "creative agency portfolio site with case studies"
+    },
+    {
+      "id": "portfolio-01",
+      "industryId": "portfolio",
+      "brief": "portfolio website for a product designer"
+    },
+    {
+      "id": "realestate-01",
+      "industryId": "realestate",
+      "brief": "luxury real estate brokerage site with listings grid"
+    },
+    {
+      "id": "health-01",
+      "industryId": "health",
+      "brief": "dental clinic website with online appointment booking"
+    },
+    {
+      "id": "health-02",
+      "industryId": "health",
+      "brief": "physical therapy clinic landing page"
+    },
+    {
+      "id": "education-01",
+      "industryId": "education",
+      "brief": "website for an online coding bootcamp"
+    },
+    {
+      "id": "fintech-01",
+      "industryId": "fintech",
+      "brief": "personal finance app marketing site with security focus"
+    },
+    {
+      "id": "travel-01",
+      "industryId": "travel",
+      "brief": "booking site for remote cabin getaways"
+    },
+    {
+      "id": "beauty-01",
+      "industryId": "beauty",
+      "brief": "salon and spa website with service menu"
+    },
+    {
+      "id": "events-01",
+      "industryId": "events",
+      "brief": "conference website with speakers and ticket tiers"
+    },
+    {
+      "id": "ai-01",
+      "industryId": "ai",
+      "brief": "landing page for an AI writing assistant product"
+    },
+    {
+      "id": "music-01",
+      "industryId": "music",
+      "brief": "independent record label site with artist roster"
+    },
+    {
+      "id": "nonprofit-01",
+      "industryId": "nonprofit",
+      "brief": "nonprofit site for a coastal conservation charity"
+    },
+    {
+      "id": "legal-01",
+      "industryId": "legal",
+      "brief": "law firm website focused on startup clients"
+    },
+    {
+      "id": "ecommerce-02",
+      "industryId": "ecommerce",
+      "brief": "DTC skincare brand storefront with ingredients story"
+    },
+    {
+      "id": "travel-02",
+      "industryId": "travel",
+      "brief": "tour operator site for guided hiking trips"
+    },
+    {
+      "id": "education-02",
+      "industryId": "education",
+      "brief": "language school website with course catalog"
+    }
+  ]
+}

@@ -12,6 +12,7 @@ const NAV_HREFS = [
   { href: "/playground", key: "nav.playground" as const },
   { href: "/showcase", key: "nav.showcase" as const },
   { href: "/score", key: "nav.score" as const },
+  { href: "/eval", key: "nav.eval" as const },
   { href: "/skillforge", key: "nav.compose" as const },
   { href: "/library", key: "nav.library" as const },
 ];
@@ -21,6 +22,7 @@ function isActive(pathname: string, href: string) {
   if (href === "/showcase") return pathname.startsWith("/showcase");
   if (href === "/skillforge") return pathname.startsWith("/skillforge");
   if (href === "/score") return pathname.startsWith("/score");
+  if (href === "/eval") return pathname.startsWith("/eval");
   if (href === "/library") return pathname.startsWith("/library");
   return false;
 }
@@ -192,6 +194,11 @@ export function Footer() {
             <li>
               <Link href="/score" className="link link-hover text-base-content/70">
                 {t("footer.score")}
+              </Link>
+            </li>
+            <li>
+              <Link href="/eval" className="link link-hover text-base-content/70">
+                {t("footer.eval")}
               </Link>
             </li>
             <li>

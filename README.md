@@ -2,9 +2,11 @@
 
 # PromptForge
 
-### One lazy sentence in. A twelve-section website build spec out.
+### Industry templates. Explainable score. Eval that proves it. MCP + CLI.
 
-Deterministic, template-based specs for AI coding agents — no LLM calls inside the forge.
+Turn a one-line brief into a twelve-section website build spec for AI coding agents. The forge is deterministic (no LLM). The optional BYOK eval runs raw vs forged through *your* OpenAI- or Anthropic-compatible key and checks whether the local 0–100 score agrees with a judge.
+
+**Why this vs generic prompt tools:** industry-specific templates (not one blank form), a local explainable 0–100 score with fix suggestions, a before/after eval you can reproduce, and the same engine in the places developers already work (MCP + `npx` CLI).
 
 [![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs&logoColor=white)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
@@ -13,21 +15,33 @@ Deterministic, template-based specs for AI coding agents — no LLM calls inside
 [![CI](https://github.com/Jithin-J-Nair/Prompt-Forge/actions/workflows/ci.yml/badge.svg)](https://github.com/Jithin-J-Nair/Prompt-Forge/actions/workflows/ci.yml)
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/Jithin-J-Nair/Prompt-Forge&envDescription=Optional%20DATABASE_URL%20for%20durable%20library%20storage&project-name=promptforge&repository-name=Prompt-Forge)
 
-**Live demo:** [prompt-forge-eta-six.vercel.app](https://prompt-forge-eta-six.vercel.app) — `/`, `/showcase`, `/playground`, `/forge`, `/score`
+**Live demo:** [prompt-forge-eta-six.vercel.app](https://prompt-forge-eta-six.vercel.app) — `/`, `/showcase`, `/playground`, `/forge`, `/score`, `/eval`
 
 </div>
 
 ---
 
-### Showcase & playground
+### Install the CLI
 
-The deployed app is the product proof — not a brochure:
+```bash
+# once published, or from a packed tarball:
+npx prompt-forge "make a website for a gym"
+npx prompt-forge score AGENTS.md
+npx prompt-forge eval "make a website for a gym"   # needs PROMPT_FORGE_API_KEY or OPENAI_API_KEY / ANTHROPIC_API_KEY
+npx prompt-forge mcp
+```
 
-- **`/`** — WebGL hero (custom GLSL, scroll camera), typed brief→prompt demo, magnetic CTAs, route transitions, with reduced-motion and no-WebGL fallbacks ([performance budget](docs/performance-budget.md))
-- **`/showcase`** — real engine outputs for **standard**, **mega**, and **award** tiers (copy + download)
-- **`/playground`** — zero-setup forge (in-memory store, **no API keys**, **no required env vars**). Share links encode the brief in the query string (`?q=` / `?tier=award`)
+From a clone: `npm install && npm run forge -- "…"`. Package name on npm: `prompt-forge` (available as of this writing).
 
-Deploy on Vercel with zero environment variables. Optional `DATABASE_URL` only enables a durable library.
+### Showcase, playground, eval
+
+- **`/`** — WebGL hero, typed brief→prompt demo ([performance budget](docs/performance-budget.md))
+- **`/showcase`** — real engine outputs for **standard**, **mega**, and **award** tiers
+- **`/playground`** — zero-setup forge (in-memory store, no API keys). Share via `?q=` / `?tier=award`
+- **`/score`** — local 0–100 prompt linter (no network)
+- **`/eval`** — BYOK before/after eval (key per request only; never stored)
+
+Deploy on Vercel with zero environment variables. Optional `DATABASE_URL` enables a durable library. Eval never needs a server-side key.
 
 ---
 
@@ -56,14 +70,16 @@ Paste the mega prompt into your coding agent — or export `CLAUDE.md` / `AGENTS
 ## Features
 
 - **npx CLI** — `npx prompt-forge "a gym website"` (also `promptforge`); `--format claude|agents|cursor`
-- **MCP server** — `npx prompt-forge mcp` with `forge_prompt`, `list_industries`, `score_prompt` ([docs/mcp.md](docs/mcp.md))
+- **MCP server** — `npx prompt-forge mcp` with `forge_prompt`, `list_industries`, `score_prompt`, `eval_prompt` ([docs/mcp.md](docs/mcp.md))
 - **Prompt score** — local 0–100 linter via `/score`, `prompt-forge score file.md`, and MCP
+- **BYOK eval** — `/eval`, `prompt-forge eval`, MCP `eval_prompt`, and `npm run bench` — your key only; never stored; host costs stay at zero
+- **Committed benchmark set** — [`benchmarks/prompts.json`](benchmarks/prompts.json) (~25 briefs). Run with a key to write `benchmarks/out/`; no fabricated scores in git
 - **Award tier** — `--tier award` (or UI toggle) emits a director-style immersive WebGL contract; `award` writes a full agent workspace
 - **Zero-config try-it** — `npm run dev` and Vercel deploy work without PostgreSQL or API keys (in-memory store). Set `DATABASE_URL` only when you want a durable library
 - **Showcase + playground** — `/showcase` shows real forged prompts; `/playground` is shareable via query-string briefs
 - **One-line → 12-section build spec** — mission, brand, design tokens, layout law, page blueprints, components, copy, motion, stack, SEO/a11y, backend, and definition of done
 - **18 industry profiles** (+ generic fallback) — fitness, coffee, restaurant, SaaS, ecommerce, agency, portfolio, real estate, health, education, fintech, travel, beauty, events, AI product, music, nonprofit, legal
-- **Deterministic engine** — keyword scoring + templates; no OpenAI/Anthropic/etc. keys required
+- **Deterministic engine** — keyword scoring + templates; forge itself never calls a model API
 - **Agent exports** — copy/download mega markdown, plus CLAUDE.md, AGENTS.md, and Cursor `.mdc` wrappers
 - **Example gallery** — real forged specs in [`examples/`](examples/) and award samples in [`examples/award/`](examples/award/)
 - **Definition of done with Lighthouse targets** — Performance ≥ 90, Accessibility = 100, SEO = 100 (mobile)
@@ -76,7 +92,7 @@ Paste the mega prompt into your coding agent — or export `CLAUDE.md` / `AGENTS
 Verified on Node 22. PostgreSQL is **optional**.
 
 ```bash
-# once published to npm:
+# once published to npm (or after npm pack + npm install ./prompt-forge-*.tgz):
 npx prompt-forge "make a website for a gym"
 npx prompt-forge score AGENTS.md
 npx prompt-forge mcp
@@ -91,10 +107,14 @@ npm run forge -- "make a website for a gym" --format claude -o CLAUDE.md
 npm run forge -- "immersive portfolio for a creative studio" --tier award -o award-spec.md
 npm run forge -- award "a gym website" -o ./workspaces/gym
 npm run forge -- score examples/fitness-gym.md
+# BYOK eval / benchmark (optional — your key, billed to you):
+# export PROMPT_FORGE_API_KEY=sk-…
+# npm run forge -- eval "make a website for a gym"
+# npm run bench -- --limit 2
 npm run dev
 ```
 
-Open [http://localhost:3000/playground](http://localhost:3000/playground) (or `/forge`) and try the same brief in the UI (Standard / Award toggle). Share with `?q=your+brief`. Score any prompt at [http://localhost:3000/score](http://localhost:3000/score).
+Open [http://localhost:3000/playground](http://localhost:3000/playground) (or `/forge`) and try the same brief in the UI (Standard / Award toggle). Share with `?q=your+brief`. Score any prompt at [http://localhost:3000/score](http://localhost:3000/score). Run a BYOK before/after eval at [http://localhost:3000/eval](http://localhost:3000/eval).
 
 ```bash
 curl http://localhost:3000/api/health

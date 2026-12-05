@@ -1,4 +1,4 @@
-import type { EnhancedSpec } from "@/lib/engine/enhancer";
+import type { EnhancedSpec } from "../engine/enhancer";
 
 export type ExportFormat = "mega" | "claude" | "agents" | "cursor";
 
