@@ -64,6 +64,7 @@ function downloadMd(filename: string, content: string) {
 
 function AgentExportMenu({ spec }: { spec: EnhancedSpec }) {
   const formats: { id: ExportFormat; label: string }[] = [
+    { id: "mega", label: "Download .md" },
     { id: "claude", label: "CLAUDE.md" },
     { id: "agents", label: "AGENTS.md" },
     { id: "cursor", label: "Cursor rule (.mdc)" },
