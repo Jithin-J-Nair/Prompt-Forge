@@ -9,6 +9,7 @@ import type { EnhancedSpec } from "@/lib/engine/enhancer";
 import {
   defaultFilename,
   renderExport,
+  toBuildSpecMd,
   type ExportFormat,
 } from "@/lib/export/formats";
 import { SectionLabel } from "@/components/chrome";
@@ -491,13 +492,13 @@ export function SpecRenderer({ spec, createdAt }: { spec: EnhancedSpec; createdA
                 <i className="size-2.5 rounded-full bg-ember/70 not-italic" />
               </span>
               <span className="font-mono text-[11px] tracking-[0.14em] text-base-content/70 uppercase">
-                {spec.brand.name.toLowerCase().replace(/\s+/g, "-")}.mega.md
+                {defaultFilename(spec, "mega")}
               </span>
             </div>
             <div className="flex gap-2">
               <CopyButton text={spec.megaPrompt} label="Copy mega prompt" className="inline-flex items-center gap-2 rounded-full bg-ember px-4 py-2 font-mono text-[11px] font-medium tracking-[0.14em] text-ink uppercase transition-all duration-200 hover:bg-flare" />
               <button
-                onClick={() => downloadMd(`${spec.brand.name.toLowerCase().replace(/\s+/g, "-")}.mega.md`, spec.megaPrompt)}
+                onClick={() => downloadMd(defaultFilename(spec, "mega"), toBuildSpecMd(spec))}
                 className="btn btn-outline btn-sm gap-2"
                 aria-label="Download markdown"
               >

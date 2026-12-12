@@ -67,6 +67,17 @@ function agentPreamble(spec: EnhancedSpec, audience: string): string {
   ].join("\n");
 }
 
+export function toBuildSpecMd(spec: EnhancedSpec): string {
+  return [
+    "---",
+    `brand: ${JSON.stringify(spec.brand.name)}`,
+    `industry: ${JSON.stringify(spec.industryId)}`,
+    "---",
+    "",
+    spec.megaPrompt,
+  ].join("\n");
+}
+
 /** Wrap a mega prompt for Claude Code as CLAUDE.md project instructions. */
 export function toClaudeMd(spec: EnhancedSpec): string {
   return (

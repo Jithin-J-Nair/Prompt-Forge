@@ -6,6 +6,7 @@ import {
   isExportFormat,
   renderExport,
   toAgentsMd,
+  toBuildSpecMd,
   toClaudeMd,
   toCursorRule,
 } from "@/lib/export/formats";
@@ -39,6 +40,16 @@ describe("export formats", () => {
     assert.match(agents, /AGENTS|coding agents/i);
     assert.match(cursor, /alwaysApply: true/);
     assert.match(cursor, /MEGA PROMPT/);
+  });
+
+  it("downloads the unchanged prompt with brand and industry metadata", () => {
+    const [header, prompt] = toBuildSpecMd(spec).split("\n---\n\n", 2);
+    assert.equal(header, [
+      "---",
+      `brand: ${JSON.stringify(spec.brand.name)}`,
+      `industry: ${JSON.stringify(spec.industryId)}`,
+    ].join("\n"));
+    assert.equal(prompt, spec.megaPrompt);
   });
 
   it("renderExport returns mega by default without inventing LLM claims", () => {
