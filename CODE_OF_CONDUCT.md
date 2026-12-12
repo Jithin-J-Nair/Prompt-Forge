@@ -60,8 +60,10 @@ representative at an online or offline event.
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be
 reported to the community leaders responsible for enforcement by opening a
-private GitHub security advisory or contacting the repository maintainers via
-GitHub.
+GitHub issue on this repository, or by contacting the maintainers via GitHub.
+Do not include private personal data in a public issue. Vulnerability reports
+belong in a private GitHub Security Advisory ([SECURITY.md](SECURITY.md)), not
+here.
 
 All complaints will be reviewed and investigated promptly and fairly.
 
