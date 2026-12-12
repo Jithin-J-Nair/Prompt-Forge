@@ -2,15 +2,17 @@
 
 # PromptForge
 
-### Industry templates. Explainable score. Eval that proves it. MCP + CLI.
+Turn a one-line brief into a twelve-section website build spec for AI coding agents.
 
-Turn a one-line brief into a twelve-section website build spec for AI coding agents. The forge is deterministic (no LLM). The optional BYOK eval runs raw vs forged through *your* OpenAI- or Anthropic-compatible key and checks whether the local 0–100 score agrees with a judge.
+The forge is deterministic (no LLM). It picks an industry profile, assembles the spec from templates, and scores the result locally from 0–100 with fix suggestions. An optional BYOK eval sends the raw brief and the forged spec through your OpenAI- or Anthropic-compatible key and checks whether that score agrees with a judge. The same engine runs in the browser, the CLI, and MCP.
 
-**Why this vs generic prompt tools:** industry-specific templates (not one blank form), a local explainable 0–100 score with fix suggestions, a before/after eval you can reproduce, and the same engine in the places developers already work (MCP + `npx` CLI).
+UI chrome is English and Japanese.
+
+曖昧な一文が十二セクションの構築仕様になります。
 
 [![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs&logoColor=white)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-optional-4169E1?logo=postgresql&logoColor=white)](https://orm.drizzle.team/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-optional-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![CI](https://github.com/Jithin-J-Nair/Prompt-Forge/actions/workflows/ci.yml/badge.svg)](https://github.com/Jithin-J-Nair/Prompt-Forge/actions/workflows/ci.yml)
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/Jithin-J-Nair/Prompt-Forge&envDescription=Optional%20DATABASE_URL%20for%20durable%20library%20storage&project-name=promptforge&repository-name=Prompt-Forge)
@@ -21,17 +23,22 @@ Turn a one-line brief into a twelve-section website build spec for AI coding age
 
 ---
 
-### Install the CLI
+### CLI
+
+The package name is `prompt-forge`. It is not on npm yet — publishing steps are in [docs/publishing.md](docs/publishing.md). From a clone:
 
 ```bash
-# once published, or from a packed tarball:
-npx prompt-forge "make a website for a gym"
-npx prompt-forge score AGENTS.md
-npx prompt-forge eval "make a website for a gym"   # needs PROMPT_FORGE_API_KEY or OPENAI_API_KEY / ANTHROPIC_API_KEY
-npx prompt-forge mcp
+git clone https://github.com/Jithin-J-Nair/Prompt-Forge.git
+cd Prompt-Forge
+npm install
+npm run forge -- "make a website for a gym"
+npm run forge -- score examples/fitness-gym.md
+npm run forge -- mcp
+# eval is optional and needs PROMPT_FORGE_API_KEY, OPENAI_API_KEY, or ANTHROPIC_API_KEY
+# npm run forge -- eval "make a website for a gym"
 ```
 
-From a clone: `npm install && npm run forge -- "…"`. Package name on npm: `prompt-forge` (available as of this writing).
+`npm pack` builds a tarball you can install locally. After a public publish, the same commands are `npx prompt-forge …`.
 
 ### Showcase, playground, eval
 
@@ -69,10 +76,11 @@ Paste the mega prompt into your coding agent — or export `CLAUDE.md` / `AGENTS
 
 ## Features
 
-- **npx CLI** — `npx prompt-forge "a gym website"` (also `promptforge`); `--format claude|agents|cursor`
-- **MCP server** — `npx prompt-forge mcp` with `forge_prompt`, `list_industries`, `score_prompt`, `eval_prompt` ([docs/mcp.md](docs/mcp.md))
-- **Prompt score** — local 0–100 linter via `/score`, `prompt-forge score file.md`, and MCP
-- **BYOK eval** — `/eval`, `prompt-forge eval`, MCP `eval_prompt`, and `npm run bench` — your key only; never stored; host costs stay at zero
+- **CLI** — `npm run forge -- "a gym website"` from a clone (binaries `prompt-forge` and `promptforge` once published); `--format claude|agents|cursor`
+- **MCP server** — `npm run forge -- mcp` from a clone, or `npx prompt-forge mcp` after publish, with `forge_prompt`, `list_industries`, `score_prompt`, `eval_prompt` ([docs/mcp.md](docs/mcp.md))
+- **SkillForge** — `/skillforge` composes a skill package from one project idea; the handoff can continue at `/promptforge` for the body prompt
+- **Prompt score** — local 0–100 linter via `/score`, `npm run forge -- score <file.md>`, and MCP
+- **BYOK eval** — `/eval`, `npm run forge -- eval`, MCP `eval_prompt`, and `npm run bench` — your key only; never stored; host costs stay at zero
 - **Committed benchmark set** — [`benchmarks/prompts.json`](benchmarks/prompts.json) (~25 briefs). Run with a key to write `benchmarks/out/`; no fabricated scores in git
 - **Award tier** — `--tier award` (or UI toggle) emits a director-style immersive WebGL contract; `award` writes a full agent workspace
 - **Zero-config try-it** — `npm run dev` and Vercel deploy work without PostgreSQL or API keys (in-memory store). Set `DATABASE_URL` only when you want a durable library
@@ -89,15 +97,10 @@ Paste the mega prompt into your coding agent — or export `CLAUDE.md` / `AGENTS
 
 ## Quick start (no database)
 
-Verified on Node 22. PostgreSQL is **optional**.
+Node.js 20.9 or newer (`package.json` `engines` is `>=20`; CI runs Node 22). PostgreSQL is **optional**.
 
 ```bash
-# once published to npm (or after npm pack + npm install ./prompt-forge-*.tgz):
-npx prompt-forge "make a website for a gym"
-npx prompt-forge score AGENTS.md
-npx prompt-forge mcp
-
-# from a clone:
+# from a clone (npm publish is still open — see docs/publishing.md):
 git clone https://github.com/Jithin-J-Nair/Prompt-Forge.git
 cd Prompt-Forge
 npm install
@@ -107,8 +110,8 @@ npm run forge -- "make a website for a gym" --format claude -o CLAUDE.md
 npm run forge -- "immersive portfolio for a creative studio" --tier award -o award-spec.md
 npm run forge -- award "a gym website" -o ./workspaces/gym
 npm run forge -- score examples/fitness-gym.md
-# BYOK eval / benchmark (optional — your key, billed to you):
-# export PROMPT_FORGE_API_KEY=sk-…
+# BYOK eval / benchmark (optional — set PROMPT_FORGE_API_KEY,
+# OPENAI_API_KEY, or ANTHROPIC_API_KEY; never commit the value):
 # npm run forge -- eval "make a website for a gym"
 # npm run bench -- --limit 2
 npm run dev
@@ -129,7 +132,7 @@ curl -X POST http://localhost:3000/api/enhance \
 
 ```bash
 cp .env.example .env
-# set DATABASE_URL=postgresql://...
+# set DATABASE_URL — see .env.example
 npx drizzle-kit push
 npm run dev
 ```
@@ -137,6 +140,9 @@ npm run dev
 | Variable | Required | Description |
 | --- | --- | --- |
 | `DATABASE_URL` | No | When set, library + `/spec/[id]` use Postgres. When unset, an in-memory store is used for the session. |
+| `PROMPT_FORGE_API_KEY` | No | BYOK key for CLI/MCP eval and `npm run bench`. The `/eval` page sends a key per request and does not read this variable. |
+| `OPENAI_API_KEY` | No | Fallback BYOK key for an OpenAI-compatible provider when `PROMPT_FORGE_API_KEY` is unset. |
+| `ANTHROPIC_API_KEY` | No | Fallback BYOK key for an Anthropic-compatible provider when `PROMPT_FORGE_API_KEY` is unset. |
 
 ## Award tier (immersive / WebGL director specs)
 
@@ -206,15 +212,19 @@ Browse checked-in specs under [`examples/`](examples/) — gym, cabin booking, S
 ```text
 .
 ├── bin/promptforge.js       # CLI launcher
+├── benchmarks/              # committed briefs; scores are not checked in
 ├── examples/                # forged mega prompts + agent exports
 ├── src/
 │   ├── cli/promptforge.ts   # forge CLI
+│   ├── mcp/                 # MCP tools (stdio)
 │   ├── app/                 # Next.js App Router + API
 │   ├── components/
 │   ├── db/                  # Drizzle schema (optional Postgres)
 │   └── lib/
 │       ├── engine/          # industries + deterministic enhancer
 │       ├── award/           # award-tier concept / storyboard / techniques
+│       ├── score/           # local 0–100 linter
+│       ├── eval/            # BYOK before/after eval
 │       ├── export/          # CLAUDE.md / AGENTS.md / Cursor wrappers
 │       ├── store/           # memory | postgres persistence
 │       └── skillforge/      # expertise-package composer (separate path)
@@ -230,8 +240,13 @@ Browse checked-in specs under [`examples/`](examples/) — gym, cabin booking, S
 | Route | Purpose |
 | --- | --- |
 | `/` | Landing |
+| `/playground` | Zero-setup forge; share with `?q=` and `?tier=` |
+| `/showcase` | Real engine outputs for standard, mega, and award |
 | `/forge` | Twelve-section website build-spec forge |
 | `/score` | Local prompt quality linter (0–100) |
+| `/eval` | BYOK before/after eval |
+| `/skillforge` | Skill-package composer |
+| `/promptforge` | Body prompt after a SkillForge handoff |
 | `/library` | Saved specifications |
 | `/spec/[id]` | Spec page (memory or Postgres) |
 | `POST /api/enhance` | Generate + persist a spec |
@@ -249,7 +264,7 @@ Browse checked-in specs under [`examples/`](examples/) — gym, cabin booking, S
 }
 ```
 
-Full snippets for Cursor, Claude Code, and Claude Desktop: [docs/mcp.md](docs/mcp.md). Publishing steps (when ready): [docs/publishing.md](docs/publishing.md).
+The `npx` snippet works after `prompt-forge` is published. Until then, use the local checkout config in [docs/mcp.md](docs/mcp.md). Full snippets for Cursor, Claude Code, and Claude Desktop are in that doc. Publishing steps: [docs/publishing.md](docs/publishing.md).
 
 ## Roadmap
 
@@ -269,6 +284,8 @@ Contributions welcome — especially new industry profiles and docs polish.
 2. Open an issue or grab one from [docs/good-first-issues.md](docs/good-first-issues.md)
 3. Fork → branch → PR
 
+Security reports go through a private GitHub Security Advisory ([SECURITY.md](SECURITY.md)), not a public issue.
+
 See the December 2026 adoption audit: [docs/audit-2026-12.md](docs/audit-2026-12.md). Changelog: [CHANGELOG.md](CHANGELOG.md).
 
 ## License
@@ -276,6 +293,10 @@ See the December 2026 adoption audit: [docs/audit-2026-12.md](docs/audit-2026-12
 Released under the [MIT License](LICENSE).
 
 Copyright (c) 2026 Jithin J Nair
+
+## Author
+
+Built by [Jithin J Nair](https://github.com/Jithin-J-Nair).
 
 ---
 

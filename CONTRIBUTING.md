@@ -6,6 +6,28 @@ Thanks for helping. This project stays useful when specs stay concrete, industry
 
 Participation is governed by [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
+## Rules
+
+Maintainers may close pull requests that ignore these rules. Every pull request needs maintainer review before it is merged.
+
+- **Issue first.** Open or claim an issue before any non-trivial pull request. A trivial typo or one-line doc fix may skip this.
+- **One change.** One focused change per pull request.
+- **Conventional Commits.** Subject line `type(scope): subject`. Types used here: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`, `ci`.
+- **Branch names.** `type/short-description`, lowercase, branched from `main`. Examples: `feat/industry-bookstore`, `docs/readme-cli-note`.
+- **Local checks.** The change must build, lint, and test locally before you open the PR. CI runs the same commands:
+
+  ```bash
+  npm run lint
+  npm run typecheck
+  npm test
+  npm run build
+  ```
+
+- **Dependencies.** Do not add a dependency without discussing it in the issue first.
+- **Secrets and personal data.** No secrets, credentials, API keys, or personal data in code, fixtures, docs, or commits. Use `.env` (see `.env.example`) and do not commit it.
+- **Generated code.** No generated or bulk AI-dumped code without review. You are responsible for every line in the pull request.
+- **Deterministic forge.** Do not add runtime calls to model APIs on the forge path. Eval stays bring-your-own-key and optional. Report security issues privately ([SECURITY.md](SECURITY.md)), not in a public issue.
+
 ## Development setup
 
 Prerequisites: **Node.js 20.9+**, **npm**. PostgreSQL is optional (in-memory store when `DATABASE_URL` is unset).
@@ -84,17 +106,18 @@ App entry points you will touch most often:
 - **TypeScript** throughout; prefer explicit types at module boundaries.
 - Match existing formatting and naming in the file you edit.
 - Keep UI copy human and short; avoid hype words.
-- No secrets in the repo — use `.env` (see `.env.example`).
+- No secrets, credentials, or personal data in the repo — use `.env` (see `.env.example`) and do not commit it.
 - New behavior should come with a focused unit test when it lands near `src/lib/**` pure logic.
 
 ## Pull request process
 
-1. Branch from `main` with a focused name (`feat/industry-bookstore`, `docs/readme-screenshots`, …).
-2. Keep the PR scoped — one concern per PR when possible.
-3. Fill out the PR template: what changed, how you tested, screenshots for UI.
-4. Ensure `lint`, `typecheck`, `test`, and `build` pass locally (CI runs the same).
-5. Link related issues.
-6. Be ready to iterate on review comments.
+1. Open or claim an issue before any non-trivial PR.
+2. Branch from `main` as `type/short-description` (`feat/industry-bookstore`, `docs/readme-screenshots`).
+3. One focused change per PR. Use Conventional Commits on every commit.
+4. Fill out the PR template: what changed, how you tested, screenshots for UI.
+5. `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build` must pass locally (CI runs the same).
+6. Link the issue. Do not add a dependency unless that issue already agreed to it.
+7. A maintainer reviews before merge. Pull requests that ignore these rules may be closed. Be ready to iterate on review comments.
 
 ## Docs and assets
 
